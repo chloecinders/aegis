@@ -9,7 +9,7 @@ use serenity::http::Http;
 
 use crate::domain::Snowflake;
 use crate::platform::discord::fetch;
-use crate::platform::discord::permissions::{Actor, Snapshot};
+use crate::platform::discord::permissions::{Actor, PermissionContext};
 
 #[derive(Clone, Debug, Serialize)]
 pub struct Entry {
@@ -50,7 +50,7 @@ impl Present {
     async fn sees(
         &self,
         guild: GuildId,
-        snapshot: &Snapshot,
+        snapshot: &PermissionContext,
         actor: Actor<'_>,
         channel: GenericChannelId,
     ) -> bool {
@@ -141,7 +141,7 @@ impl Directory for Present {
             let id = GuildId::new(guild);
             let discord = (Some(&self.cache), &*self.http);
 
-            let Ok(snapshot) = fetch::snapshot(discord, id).await else {
+            let Ok(permission_ctx) = fetch::permission_ctx(discord, id).await else {
                 return Vec::new();
             };
 
@@ -158,7 +158,7 @@ impl Directory for Present {
 
             for channel in channels {
                 if self
-                    .sees(id, &snapshot, actor, GenericChannelId::new(channel))
+                    .sees(id, &permission_ctx, actor, GenericChannelId::new(channel))
                     .await
                 {
                     allowed.push(channel);

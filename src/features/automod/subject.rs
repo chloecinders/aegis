@@ -55,8 +55,8 @@ pub async fn wielded<'a>(
     }
 
     let role_ids: Vec<RoleId> = roles.iter().map(|role| RoleId::new(*role)).collect();
-    let snapshot = fetch::snapshot(ctx, GuildId::new(guild)).await?;
-    let granted = snapshot.base(Actor {
+    let permission_ctx = fetch::permission_ctx(ctx, GuildId::new(guild)).await?;
+    let granted = permission_ctx.base(Actor {
         id: member,
         roles: &role_ids,
     });

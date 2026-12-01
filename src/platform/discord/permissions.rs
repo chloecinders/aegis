@@ -11,7 +11,7 @@ pub struct Role {
 }
 
 #[derive(Clone, Debug)]
-pub struct Snapshot {
+pub struct PermissionContext {
     pub guild: GuildId,
     pub owner: UserId,
     pub roles: HashMap<RoleId, Role>,
@@ -23,7 +23,7 @@ pub struct Actor<'a> {
     pub roles: &'a [RoleId],
 }
 
-impl Snapshot {
+impl PermissionContext {
     pub fn everyone(&self) -> RoleId {
         RoleId::new(self.guild.get())
     }
@@ -87,15 +87,15 @@ impl Snapshot {
         granted
     }
 
-    pub fn allows(
+    pub fn is_allowed(
         &self,
         actor: Actor<'_>,
         overwrites: &[PermissionOverwrite],
-        wanted: Permissions,
+        perm: Permissions,
     ) -> bool {
         let granted = self.in_channel(actor, overwrites);
 
-        granted.contains(Permissions::ADMINISTRATOR) || granted.contains(wanted)
+        granted.contains(Permissions::ADMINISTRATOR) || granted.contains(perm)
     }
 
     pub fn can_target(&self, actor: Actor<'_>, target: Actor<'_>, wanted: Permissions) -> bool {

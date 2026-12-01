@@ -7,16 +7,16 @@ use serenity::all::{
 use serenity::small_fixed_array::FixedArray;
 
 use crate::command::error::{Ctx, Error, Result};
-use crate::platform::discord::permissions::{Role, Snapshot};
+use crate::platform::discord::permissions::{PermissionContext, Role};
 
 pub struct Overwrites {
     pub kind: ChannelType,
     pub entries: FixedArray<PermissionOverwrite>,
 }
 
-pub async fn snapshot(discord: impl CacheHttp, guild: GuildId) -> Result<Snapshot> {
+pub async fn permission_ctx(discord: impl CacheHttp, guild: GuildId) -> Result<PermissionContext> {
     if let Some(cached) = discord.cache().and_then(|cache| cache.guild(guild)) {
-        return Ok(Snapshot {
+        return Ok(PermissionContext {
             guild,
             owner: cached.owner_id,
             roles: roles(
@@ -33,7 +33,7 @@ pub async fn snapshot(discord: impl CacheHttp, guild: GuildId) -> Result<Snapsho
         .await
         .ctx("fetch guild")?;
 
-    Ok(Snapshot {
+    Ok(PermissionContext {
         guild,
         owner: fetched.owner_id,
         roles: roles(

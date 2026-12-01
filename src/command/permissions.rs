@@ -89,12 +89,12 @@ pub async fn resolve_rules(caller: &Caller, meta: &Meta) -> Result<Decision> {
     }
 
     let actor = caller.actor().await?;
-    let snapshot = caller.guild().await?;
+    let permission_context = caller.guild().await?;
     let roles: Vec<(u64, i64)> = actor
         .roles
         .iter()
         .map(|id| {
-            let position = snapshot.roles.get(id).map(|role| role.position);
+            let position = permission_context.roles.get(id).map(|role| role.position);
 
             (id.get(), position.unwrap_or_default())
         })
@@ -109,7 +109,7 @@ pub async fn resolve_rules(caller: &Caller, meta: &Meta) -> Result<Decision> {
             command: meta.name,
             category: meta.category,
             is_developer: caller.app.is_developer(caller.author_id().get()),
-            is_owner: snapshot.owner == actor.user.id,
+            is_owner: permission_context.owner == actor.user.id,
         },
     ))
 }

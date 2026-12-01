@@ -8,7 +8,7 @@ use crate::app::App;
 use crate::command::error::{Error, Result};
 use crate::domain::Snowflake;
 use crate::platform::discord::fetch::{self, Overwrites};
-use crate::platform::discord::permissions::{Actor, Snapshot};
+use crate::platform::discord::permissions::{Actor, PermissionContext};
 
 pub struct Caller {
     pub app: Arc<App>,
@@ -18,7 +18,7 @@ pub struct Caller {
     author_id: UserId,
     input: Arc<str>,
     members: Mutex<HashMap<UserId, Member>>,
-    guild: OnceCell<Snapshot>,
+    guild: OnceCell<PermissionContext>,
     actor: OnceCell<Member>,
     bot: OnceCell<Member>,
     overwrites: OnceCell<Overwrites>,
@@ -69,11 +69,11 @@ impl Caller {
         self.ctx.cache.current_user().id
     }
 
-    pub async fn guild(&self) -> Result<&Snapshot> {
+    pub async fn guild(&self) -> Result<&PermissionContext> {
         let guild = self.guild_id()?;
 
         self.guild
-            .get_or_try_init(|| fetch::snapshot(&self.ctx, guild))
+            .get_or_try_init(|| fetch::permission_ctx(&self.ctx, guild))
             .await
     }
 
@@ -141,7 +141,7 @@ impl Caller {
         let actor = self.actor().await?;
         let overwrites = self.overwrites().await?;
 
-        Ok(guild.allows(
+        Ok(guild.is_allowed(
             Actor {
                 id: actor.user.id,
                 roles: &actor.roles,

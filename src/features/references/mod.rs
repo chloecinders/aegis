@@ -138,7 +138,7 @@ async fn readable(cx: &Cx, channel: Snowflake) -> Result<bool> {
     let snapshot = cx.guild().await?;
     let actor = cx.actor().await?;
 
-    Ok(snapshot.allows(
+    Ok(snapshot.is_allowed(
         Actor {
             id: actor.user.id,
             roles: &actor.roles,

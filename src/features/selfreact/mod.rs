@@ -4,10 +4,14 @@ pub mod store;
 
 use std::sync::Arc;
 
+use serenity::all::Permissions;
 use serenity::async_trait;
 
+use crate::command::error::Result;
 use crate::command::registry::Registry;
 use crate::platform::discord::dispatch::{Dispatch, Observer, ReactionCx};
+use crate::platform::discord::fetch;
+use crate::platform::discord::permissions::Actor;
 use crate::platform::observe::report::Origin;
 use crate::register;
 
@@ -35,12 +39,36 @@ impl Observer for SelfReact {
             return;
         }
 
-        match cx
-            .app
-            .self_reactions
-            .enabled(&cx.app.pool, guild.get())
-            .await
-        {
+        let removal: Result<bool> = async {
+            if !cx
+                .app
+                .self_reactions
+                .enabled(&cx.app.pool, guild.get())
+                .await?
+            {
+                return Ok(false);
+            }
+
+            let member = match &reaction.member {
+                Some(member) => member.clone(),
+                None => fetch::member(&cx.ctx, guild, reactor).await?,
+            };
+
+            let pctx = fetch::permission_ctx(&cx.ctx, guild).await?;
+            let overwrites = fetch::overwrites(&cx.ctx, guild, reaction.channel_id).await?;
+
+            Ok(!pctx.is_allowed(
+                Actor {
+                    id: reactor,
+                    roles: &member.roles,
+                },
+                &overwrites.entries,
+                Permissions::MANAGE_MESSAGES,
+            ))
+        }
+        .await;
+
+        match removal {
             Ok(true) => {
                 let _ = reaction.delete(&cx.ctx.http).await;
             }

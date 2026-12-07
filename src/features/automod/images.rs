@@ -23,9 +23,12 @@ pub struct Images {
 }
 
 impl Images {
-    pub fn open(cx: &MessageCx, enabled: &cache::Enabled) -> Option<Self> {
+    pub fn open(
+        cx: &MessageCx,
+        enabled: &cache::Enabled,
+        waiting: Vec<sources::Readable>,
+    ) -> Option<Self> {
         let rules = cache::image_hash(enabled)?;
-        let waiting = sources::readable(&cx.msg);
 
         if waiting.is_empty() {
             return None;

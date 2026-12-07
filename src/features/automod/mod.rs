@@ -45,11 +45,16 @@ impl Observer for Automod {
     }
 
     async fn on_message_edit(&self, cx: &MessageCx) {
-        if cx.msg.author.bot() || cx.msg.guild_id.is_none() || cx.msg.edited_timestamp.is_some() {
+        if cx.msg.author.bot() || cx.msg.guild_id.is_none() {
             return;
         }
 
-        if let Err(failure) = screen::screen_embeds(cx).await {
+        let screened = match cx.msg.edited_timestamp {
+            Some(_) => screen::screen_added_images(cx).await,
+            None => screen::screen_embeds(cx).await,
+        };
+
+        if let Err(failure) = screened {
             cx.app.reporter.record(&failure, origin(cx));
         }
     }

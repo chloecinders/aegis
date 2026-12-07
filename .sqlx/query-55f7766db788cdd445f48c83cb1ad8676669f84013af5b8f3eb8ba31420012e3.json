@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE messages SET attachment_urls = COALESCE(attachment_urls, '[]'::jsonb) || $2\n        WHERE message_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "55f7766db788cdd445f48c83cb1ad8676669f84013af5b8f3eb8ba31420012e3"
+}

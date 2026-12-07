@@ -130,10 +130,10 @@ pub fn shrunk(attachment: &Attachment) -> Readable {
     }
 }
 
-pub fn readable(msg: &Message) -> Vec<Readable> {
+pub fn readable<'a>(attachments: impl Iterator<Item = &'a Attachment>) -> Vec<Readable> {
     let mut wanted: Vec<Readable> = Vec::new();
 
-    let worth_fetching = msg.attachments.iter().filter(|attachment| {
+    let worth_fetching = attachments.filter(|attachment| {
         attachment.content_type.as_deref().is_some_and(|kind| {
             [
                 "image/png",

@@ -6,6 +6,7 @@ use crate::domain::Snowflake;
 use crate::features::archive::Storable;
 use crate::features::settings::store;
 use crate::platform::db::writer::Batched;
+use crate::platform::discord::partial::PartialAttachment;
 
 pub async fn keep(pool: &PgPool, batch: &[Storable]) -> Result<()> {
     let ids: Vec<i64> = batch
@@ -171,6 +172,24 @@ pub async fn revise(pool: &PgPool, revision: &Revision) -> Result<()> {
     .execute(pool)
     .await
     .ctx("store message edit")?;
+
+    Ok(())
+}
+
+pub async fn attach(
+    pool: &PgPool,
+    message: Snowflake,
+    added: &[PartialAttachment],
+) -> Result<()> {
+    sqlx::query!(
+        "UPDATE messages SET attachment_urls = COALESCE(attachment_urls, '[]'::jsonb) || $2
+        WHERE message_id = $1",
+        message as i64,
+        serde_json::to_value(added).unwrap_or_default()
+    )
+    .execute(pool)
+    .await
+    .ctx("store attachments added by an edit")?;
 
     Ok(())
 }

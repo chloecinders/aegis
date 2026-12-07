@@ -16,7 +16,14 @@ pub struct Logged {
     pub diff: Option<String>,
 }
 
-pub fn entry(before: &PartialMessage, after: &str, guild: Snowflake, unavailable: usize) -> Logged {
+pub fn entry(
+    before: &PartialMessage,
+    after: &str,
+    guild: Snowflake,
+    removed: usize,
+    added: usize,
+    unavailable: usize,
+) -> Logged {
     let (was, now) = (body(&before.content), body(after));
     let attach = was.len() > 500 || now.len() > 500;
 
@@ -31,6 +38,8 @@ pub fn entry(before: &PartialMessage, after: &str, guild: Snowflake, unavailable
             mention(before.author.id, Some(&before.author.name))
         ))
         .subtitle(format!("Channel: <#{}>", before.channel_id))
+        .maybe_subtitle((removed > 0).then(|| format!("Images removed: {removed}")))
+        .maybe_subtitle((added > 0).then(|| format!("Images added: {added}")))
         .maybe_subtitle((unavailable > 0).then(|| format!("Images unavailable: {unavailable}")))
         .maybe_lead(reply_line(before))
         .tone(Tone::Warn);
@@ -83,8 +92,19 @@ pub async fn record(
         })
         .cloned()
         .collect();
+    let absent_before = |url: &str| {
+        !before
+            .attachments
+            .iter()
+            .any(|known| known.url.split('?').next() == url.split('?').next())
+    };
+    let added: Vec<PartialAttachment> = remaining
+        .iter()
+        .filter(|attachment| absent_before(&attachment.url))
+        .cloned()
+        .collect();
 
-    if before.content == after.content && removed.is_empty() {
+    if before.content == after.content && removed.is_empty() && added.is_empty() {
         return Ok(());
     }
 
@@ -105,18 +125,33 @@ pub async fn record(
         .await?;
     }
 
+    if !added.is_empty() {
+        store::attach(&app.pool, after.id.get(), &added).await?;
+    }
+
     let mut recovered = images::recover(app, &removed).await;
 
     images::restore(app, ctx, guild.get(), before.id, &mut recovered).await?;
+
+    let uploaded: Vec<PartialAttachment> = after
+        .attachments
+        .iter()
+        .filter(|attachment| absent_before(&attachment.url))
+        .map(images::scaled)
+        .collect();
+    let fetched = images::recover(app, &uploaded).await;
 
     let entry = entry(
         &before,
         &after.content,
         guild.get(),
-        recovered.unavailable.len(),
+        recovered.images.len(),
+        fetched.images.len(),
+        recovered.unavailable.len() + fetched.unavailable.len(),
     );
     let mut files = recovered.files();
 
+    files.extend(fetched.files());
     files.truncate(9);
     files.extend(
         entry
@@ -147,5 +182,7 @@ pub async fn record(
 
     app.recent.remember(std::sync::Arc::new(revised));
 
-    logged.map(|_| ())
+    let preserved = images::preserve(app, ctx, guild.get(), after.id.get(), &fetched.images).await;
+
+    logged.and(preserved)
 }

@@ -16,8 +16,38 @@ use crate::platform::text::fuzzy::Haystack;
 pub async fn screen(cx: &MessageCx) -> Result<()> {
     let guild = cx.msg.guild_id.map(|guild| guild.get()).unwrap_or_default();
     let enabled = cx.app.rules.enabled(&cx.app.pool, guild).await?;
+    let images = sources::readable(cx.msg.attachments.iter());
 
-    screen_rules(cx, &enabled, guild).await
+    screen_rules(cx, &enabled, guild, &cache::wanted(&enabled), images).await
+}
+
+pub async fn screen_added_images(cx: &MessageCx) -> Result<()> {
+    let before = cx
+        .app
+        .recent
+        .peek(cx.msg.channel_id.get(), cx.msg.id.get());
+    let added = sources::readable(cx.msg.attachments.iter().filter(|attachment| {
+        before.as_ref().is_none_or(|before| {
+            !before.attachments.iter().any(|known| {
+                known.url.split('?').next() == attachment.url.split('?').next()
+            })
+        })
+    }));
+
+    if added.is_empty() {
+        return Ok(());
+    }
+
+    let guild = cx.msg.guild_id.map(|guild| guild.get()).unwrap_or_default();
+    let enabled = cx.app.rules.enabled(&cx.app.pool, guild).await?;
+    let reading: cache::Enabled = Arc::new(
+        cache::reading(&enabled, Source::Image)
+            .into_iter()
+            .cloned()
+            .collect(),
+    );
+
+    screen_rules(cx, &reading, guild, &[], added).await
 }
 
 pub async fn screen_embeds(cx: &MessageCx) -> Result<()> {
@@ -40,10 +70,18 @@ pub async fn screen_embeds(cx: &MessageCx) -> Result<()> {
             .collect(),
     );
 
-    screen_rules(cx, &counting, guild).await
+    let images = sources::readable(cx.msg.attachments.iter());
+
+    screen_rules(cx, &counting, guild, &cache::wanted(&counting), images).await
 }
 
-async fn screen_rules(cx: &MessageCx, enabled: &cache::Enabled, guild: Snowflake) -> Result<()> {
+async fn screen_rules(
+    cx: &MessageCx,
+    enabled: &cache::Enabled,
+    guild: Snowflake,
+    wanted: &[Source],
+    images: Vec<sources::Readable>,
+) -> Result<()> {
     if enabled.is_empty() {
         return Ok(());
     }
@@ -58,7 +96,6 @@ async fn screen_rules(cx: &MessageCx, enabled: &cache::Enabled, guild: Snowflake
     let age = rule::account_age(*cx.msg.author.id.created_at());
     let record = record_of(&cx.app, enabled.iter(), guild, cx.msg.author.id.get()).await?;
     let permissions = wielded(&cx.ctx, enabled.iter(), guild, cx.msg.author.id, &roles).await?;
-    let wanted = cache::wanted(enabled);
     let mut hits: Vec<Hit> = Vec::new();
 
     let fixed = Fixed {
@@ -96,7 +133,7 @@ async fn screen_rules(cx: &MessageCx, enabled: &cache::Enabled, guild: Snowflake
         return Ok(());
     }
 
-    let Some(mut images) = Images::open(cx, enabled) else {
+    let Some(mut images) = Images::open(cx, enabled, images) else {
         return Ok(());
     };
 

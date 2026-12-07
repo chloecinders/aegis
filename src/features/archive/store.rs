@@ -176,11 +176,7 @@ pub async fn revise(pool: &PgPool, revision: &Revision) -> Result<()> {
     Ok(())
 }
 
-pub async fn attach(
-    pool: &PgPool,
-    message: Snowflake,
-    added: &[PartialAttachment],
-) -> Result<()> {
+pub async fn attach(pool: &PgPool, message: Snowflake, added: &[PartialAttachment]) -> Result<()> {
     sqlx::query!(
         "UPDATE messages SET attachment_urls = COALESCE(attachment_urls, '[]'::jsonb) || $2
         WHERE message_id = $1",

@@ -22,15 +22,13 @@ pub async fn screen(cx: &MessageCx) -> Result<()> {
 }
 
 pub async fn screen_added_images(cx: &MessageCx) -> Result<()> {
-    let before = cx
-        .app
-        .recent
-        .peek(cx.msg.channel_id.get(), cx.msg.id.get());
+    let before = cx.app.recent.peek(cx.msg.channel_id.get(), cx.msg.id.get());
     let added = sources::readable(cx.msg.attachments.iter().filter(|attachment| {
         before.as_ref().is_none_or(|before| {
-            !before.attachments.iter().any(|known| {
-                known.url.split('?').next() == attachment.url.split('?').next()
-            })
+            !before
+                .attachments
+                .iter()
+                .any(|known| known.url.split('?').next() == attachment.url.split('?').next())
         })
     }));
 

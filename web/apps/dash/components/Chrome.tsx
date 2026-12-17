@@ -7,8 +7,7 @@ export function Crest(props: { name?: string | null; icon?: string | null }) {
             .filter(Boolean)
             .slice(0, 2)
             .map((word) => word[0])
-            .join("")
-            .toUpperCase();
+            .join("");
 
     return (
         <Show when={props.icon} fallback={<span class="crest">{initials()}</span>}>

@@ -36,36 +36,36 @@ export function Rules() {
                             <Show
                                 when={!taken().length}
                                 fallback={
-                                    <Note headline="no rules found">
+                                    <Note headline="No Rules Found">
                                         <p class="note__body">
                                             <A class="dashboard__button" href={editor(guild().id)}>
-                                                open the editor
+                                                Open the Editor
                                             </A>
                                         </p>
                                     </Note>
                                 }>
-                                <Note headline="no rules found">
+                                <Note headline="No Rules Found">
                                     <p class="note__body">
                                         <A class="dashboard__button" href={editor(guild().id)}>
-                                            create a rule
+                                            Create a Rule
                                         </A>
                                     </p>
                                 </Note>
                             </Show>
                         }>
                         <div class="section">
-                            <span>rules</span>
+                            <span>Rules</span>
                             <Show when={offers().length}>
                                 <A class="section__link" href={managedAt()}>
-                                    managed rules
+                                    Managed Rules
                                 </A>
                             </Show>
                         </div>
 
                         <div class="rules">
                             <div class="rules__head">
-                                <span>name</span>
-                                <span>mode</span>
+                                <span>Name</span>
+                                <span>Mode</span>
                             </div>
 
                             <For each={answer().value}>
@@ -75,7 +75,7 @@ export function Rules() {
                                     return (
                                         <A class="rules__row" href={at}>
                                             <span class="rules__name">{rule.name}</span>
-                                            <span class={"pill pill--" + rule.mode}>{rule.mode}</span>
+                                            <span class={"pill pill--" + rule.mode}>{rule.mode[0].toUpperCase() + rule.mode.slice(1)}</span>
                                         </A>
                                     );
                                 }}

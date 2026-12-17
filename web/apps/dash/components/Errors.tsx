@@ -38,14 +38,14 @@ export function Errors() {
             {(answer) => (
                 <Show when={!answer().error} fallback={<Explain error={answer().error} />}>
                     <div class="section">
-                        <span>errors</span>
+                        <span>Errors</span>
                     </div>
 
-                    <Show when={answer().value.length} fallback={<Note headline="no errors found" />}>
+                    <Show when={answer().value.length} fallback={<Note headline="No Errors Found" />}>
                         <div class="faults">
                             <div class="faults__head">
-                                <span>error</span>
-                                <span>time</span>
+                                <span>Error</span>
+                                <span>Time</span>
                             </div>
 
                             <For each={answer().value}>{(row) => <Row trouble={row} />}</For>

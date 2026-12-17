@@ -30,7 +30,7 @@ export function Dialog() {
 
                         <div class="dialog__acts">
                             <button class="editor__button editor__button--line" onClick={() => answer(false)}>
-                                cancel
+                                Cancel
                             </button>
                             <button
                                 class={asking().danger ? "editor__button editor__button--danger" : "editor__button"}

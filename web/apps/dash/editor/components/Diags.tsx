@@ -10,14 +10,14 @@ export function Diags() {
 
     return (
         <div class="diags">
-            <Show when={managed.open() || rules.open()} fallback={<div class="diags__clean">no rule open</div>}>
+            <Show when={managed.open() || rules.open()} fallback={<div class="diags__clean">No rule open</div>}>
                 <Show
                     when={whole().length}
                     fallback={
                         <div class="diags__clean">
                             {inline()
                                 ? inline() + " problem" + (inline() > 1 ? "s" : "") + " marked above"
-                                : "no problems"}
+                                : "No problems"}
                         </div>
                     }
                 >
@@ -31,7 +31,7 @@ export function Diags() {
                                 }
                                 onClick={() => session.surface.source?.focus()}
                             >
-                                <span class="diags__line">rule</span>
+                                <span class="diags__line">Rule</span>
                                 <span class="diags__mark">{d.level === "error" ? "x" : "!"}</span>
                                 <span>{d.msg}</span>
                             </button>

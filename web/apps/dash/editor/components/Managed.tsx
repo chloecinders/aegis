@@ -8,7 +8,7 @@ function Unpublished(props: { managed: Taken }) {
     return (
         <Show when={props.managed.mode && props.managed.offered !== "active"}>
             <div class="hint hint--warn">
-                set to <code class="hint__code">{props.managed.offered}</code> by the developers
+                Set to <code class="hint__code">{props.managed.offered}</code> by the developers
             </div>
         </Show>
     );

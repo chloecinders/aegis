@@ -35,7 +35,7 @@ async function begin(): Promise<Startup> {
         if (!STAMP.client)
             return {
                 at: "said",
-                headline: "no application configured",
+                headline: "No Application Configured",
                 body: "discord_client_id is not set",
             };
 
@@ -46,16 +46,16 @@ async function begin(): Promise<Startup> {
         } catch {
             return {
                 at: "said",
-                headline: "discord sign in failed",
-                body: "close this and open it again",
+                headline: "Discord Sign In Failed",
+                body: "Close this and open it again",
             };
         }
 
         if (!guild)
             return {
                 at: "said",
-                headline: "not launched from a server",
-                body: "open this from the server to configure",
+                headline: "Not Launched from a Server",
+                body: "Open this from the server to configure",
             };
 
         return { at: "in", guild };
@@ -111,7 +111,7 @@ export function Shell(props: { children?: JSX.Element }) {
                         </Switch>
                     </main>
 
-                    <Footer class="dashboard__footer" stamp={ACTIVITY ? "in discord" : location.host} />
+                    <Footer class="dashboard__footer" stamp={ACTIVITY ? "In Discord" : location.host} />
                 </div>
             </div>
         </Session.Provider>

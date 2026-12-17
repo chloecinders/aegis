@@ -9,7 +9,7 @@ export function Description() {
     return (
         <>
             <div class="colhead colhead--grey">
-                <span>description</span>
+                <span>Description</span>
                 <span class={left() < 0 ? "colhead__count colhead__count--over" : "colhead__count"}>{left()}</span>
             </div>
 

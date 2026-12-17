@@ -26,8 +26,6 @@
 .sidebar__group {
     font-size: 10px;
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 1.6px;
     color: var(--dim);
     margin: 18px 0 6px;
     padding-bottom: 4px;

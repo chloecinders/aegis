@@ -16,12 +16,12 @@ export function Servers() {
                     <div class="band">
                         <Crest name={user().display || user().name} icon={user().avatar} />
                         <div>
-                            <h1 class="band__title">servers</h1>
+                            <h1 class="band__title">Servers</h1>
                         </div>
 
                         <Show when={user().developer}>
                             <A class="dashboard__button" href="/dashboard/managed_rules">
-                                managed rules
+                                Managed Rules
                             </A>
                         </Show>
                     </div>
@@ -29,16 +29,16 @@ export function Servers() {
                     <Show
                         when={listed().length}
                         fallback={
-                            <Note headline="no servers found">
-                                <p class="note__body">aegis is not in a server you manage</p>
+                            <Note headline="No Servers Found">
+                                <p class="note__body">Aegis is not in a server you manage</p>
                                 <p class="note__body">
-                                    manage server is read once at sign in, sign out and back in after a role change
+                                    Manage Server is read once at sign in, sign out and back in after a role change
                                 </p>
                             </Note>
                         }
                     >
                         <div class="section">
-                            <span>servers</span>
+                            <span>Servers</span>
                         </div>
 
                         <div class="servers">

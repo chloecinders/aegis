@@ -15,28 +15,28 @@ export function Note(props: { headline: string; bad?: boolean; children?: JSX.El
 
 export function Explain(props: { error?: Refusal }) {
     return (
-        <Switch fallback={<Note headline="unreadable response" bad />}>
+        <Switch fallback={<Note headline="Unreadable Response" bad />}>
             <Match when={props.error === "anonymous"}>
-                <Note headline="signed out">
+                <Note headline="Signed Out">
                     <p class="note__body">
                         <a class="dashboard__button" href={signIn()}>
-                            sign in with discord
+                            Sign in with Discord
                         </a>
                     </p>
                 </Note>
             </Match>
 
             <Match when={props.error === "forbidden"}>
-                <Note headline="missing manage server" bad />
+                <Note headline="Missing Manage Server" bad />
             </Match>
 
             <Match when={props.error === "absent"}>
-                <Note headline="aegis not in this server" bad />
+                <Note headline="Aegis Not in This Server" bad />
             </Match>
 
             <Match when={props.error === "unreachable"}>
-                <Note headline="bot unreachable" bad>
-                    <p class="note__body">no changes saved</p>
+                <Note headline="Bot Unreachable" bad>
+                    <p class="note__body">No changes saved</p>
                 </Note>
             </Match>
         </Switch>

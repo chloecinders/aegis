@@ -44,7 +44,7 @@ export function Home() {
                                 body: "No leveling, no economy, definitely no NFTs. Aegis will always stay only a moderation bot, never exploding the scope and always focusing on bringing you the best of moderation.",
                             },
                             {
-                                title: "Don't trust us?",
+                                title: "Don't Trust Us?",
                                 body: "The entire bot is open source and self hosting is encouraged. Moderation tools should be open, something keeping your server safe must be able to be audited by everyone.",
                                 link: { at: "https://github.com/chloecinders/aegis", says: "See Source", away: true },
                             },

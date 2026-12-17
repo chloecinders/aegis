@@ -26,10 +26,10 @@ function Picker(props: {
             value={props.chosen || ""}
             onChange={(e) => props.onPick(e.currentTarget.value)}
         >
-            <option value="">not logged</option>
+            <option value="">Not Logged</option>
 
             <Show when={missing()}>
-                {(id) => <option value={id()}>unknown channel {id()}</option>}
+                {(id) => <option value={id()}>Unknown Channel {id()}</option>}
             </Show>
 
             <For each={props.channels}>{(channel) => <option value={channel.id}>#{channel.name}</option>}</For>
@@ -47,7 +47,7 @@ function Row(props: { kind: Definition; guild: string; channels: Entry[] }) {
 
         setChosen(wanted);
         setBusy(true);
-        setSaid({ text: "saving", kind: "" });
+        setSaid({ text: "Saving", kind: "" });
 
         const answer = await put<null>(API.logs(props.guild), {
             kind: props.kind.kind,
@@ -62,7 +62,7 @@ function Row(props: { kind: Definition; guild: string; channels: Entry[] }) {
             return;
         }
 
-        setSaid({ text: wanted ? "routed" : "off", kind: "ok" });
+        setSaid({ text: wanted ? "Routed" : "Off", kind: "ok" });
     }
 
     return (
@@ -87,10 +87,10 @@ export function Logs() {
             {(answer) => (
                 <Show when={!answer().error} fallback={<Explain error={answer().error} />}>
                     <div class="section">
-                        <span>logs</span>
+                        <span>Logs</span>
                     </div>
 
-                    <Show when={guild().channels.length} fallback={<Note headline="no visible channels" bad />}>
+                    <Show when={guild().channels.length} fallback={<Note headline="No Visible Channels" bad />}>
                         <div class="logs">
                             <For each={answer().value}>
                                 {(kind) => <Row kind={kind} guild={guild().id} channels={guild().channels} />}

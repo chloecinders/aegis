@@ -26,7 +26,7 @@ function Own() {
                             <Show when={open() && rules.dirty()}> <em class="rulelist__dirty">*</em></Show>
                         </span>
                         <span class="rulelist__meta">
-                            <span class={"rulelist__state rulelist__state--" + rule.mode}>{rule.mode}</span>
+                            <span class={"rulelist__state rulelist__state--" + rule.mode}>{rule.mode[0].toUpperCase() + rule.mode.slice(1)}</span>
                             <span class={parsed().errors ? "rulelist__bad" : ""}>
                                 {parsed().errors ? parsed().errors + " err" : ""}
                             </span>
@@ -45,7 +45,7 @@ function Shared() {
         <For each={managed.list}>
             {(offer) => {
                 const open = () => offer.id === focus.managed();
-                const subscription = () => offer.mode || "not subscribed";
+                const subscription = () => (offer.mode ? offer.mode[0].toUpperCase() + offer.mode.slice(1) : "Not Subscribed");
 
                 return (
                     <a
@@ -58,8 +58,8 @@ function Shared() {
                     >
                         <span class="rulelist__name">
                             {offer.name}
-                            <span class="rulelist__lock" title="written by the developers, clauses not shown">
-                                managed
+                            <span class="rulelist__lock" title="Written by the developers, clauses not shown">
+                                Managed
                             </span>
                         </span>
                         <span class="rulelist__meta">
@@ -73,7 +73,7 @@ function Shared() {
                                 {subscription()}
                             </span>
                             <Show when={offer.mode && offer.offered !== "active"}>
-                                <span class="rulelist__bad">unpublished</span>
+                                <span class="rulelist__bad">Unpublished</span>
                             </Show>
                         </span>
                     </a>
@@ -93,7 +93,7 @@ export function RuleList() {
     return (
         <div class="editor__col">
             <div class="colhead">
-                <span>rules</span>
+                <span>Rules</span>
             </div>
 
             <div class="rulelist">
@@ -101,12 +101,12 @@ export function RuleList() {
             </div>
 
             <button class="new-rule" disabled={session.busy()} onClick={create}>
-                + new rule
+                + New Rule
             </button>
 
             <Show when={managed.list.length}>
                 <div class="colhead colhead--grey">
-                    <span>managed</span>
+                    <span>Managed</span>
                     <span>{managed.list.filter((offer) => offer.mode).length + "/" + managed.list.length}</span>
                 </div>
 

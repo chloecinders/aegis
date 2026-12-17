@@ -49,8 +49,6 @@
 .logs__said {
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: var(--dim);
     text-align: right;
 
@@ -62,7 +60,6 @@
         color: var(--red);
         text-align: left;
         grid-column: 1 / -1;
-        letter-spacing: 1px;
     }
 }
 

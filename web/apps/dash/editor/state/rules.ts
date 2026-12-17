@@ -108,7 +108,7 @@ export function createRules(session: Session, focus: Focus, editing: Editing): R
 
         if (session.authored) written.description = rule.description;
 
-        session.say("saving", "");
+        session.say("Saving", "");
 
         const answer = await session.during(() => call<Saved>(session.where.one(rule.id), "PUT", written));
 
@@ -129,7 +129,7 @@ export function createRules(session: Session, focus: Focus, editing: Editing): R
             }),
         );
 
-        session.say("saved", "");
+        session.say("Saved", "");
         editing.check();
     }
 
@@ -160,7 +160,7 @@ export function createRules(session: Session, focus: Focus, editing: Editing): R
 
         if (!rule || session.busy()) return;
 
-        const verb = session.authored ? "retire" : "delete";
+        const verb = session.authored ? "Retire" : "Delete";
 
         if (!(await ask({ headline: verb + " " + rule.name + "?", confirm: verb, danger: true }))) return;
 
@@ -170,7 +170,7 @@ export function createRules(session: Session, focus: Focus, editing: Editing): R
 
         setList((all) => all.filter((one) => one.id !== rule.id));
         show(list.length ? list[0].id : null);
-        session.say("deleted " + rule.name, "");
+        session.say("Deleted " + rule.name, "");
     }
 
     async function create() {
@@ -180,7 +180,7 @@ export function createRules(session: Session, focus: Focus, editing: Editing): R
 
         if (session.authored) written.description = "";
 
-        session.say("creating", "");
+        session.say("Creating", "");
 
         const answer = await session.during(() => call<Saved>(session.where.all, "POST", written));
 

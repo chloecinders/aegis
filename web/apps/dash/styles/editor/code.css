@@ -7,8 +7,6 @@
     padding: 8px 14px;
     font-size: 10.5px;
     font-weight: 800;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
     color: var(--ink);
     border-bottom: 3px solid var(--teal);
     margin-bottom: -1px;
@@ -22,8 +20,6 @@
     padding-right: 10px;
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
     color: var(--dim);
 }
 

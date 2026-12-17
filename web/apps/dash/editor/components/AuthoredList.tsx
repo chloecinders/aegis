@@ -9,7 +9,7 @@ export function AuthoredList() {
     return (
         <div class="editor__col">
             <div class="colhead">
-                <span>managed rules</span>
+                <span>Managed Rules</span>
                 <span>{rules.list.length}</span>
             </div>
 
@@ -29,7 +29,7 @@ export function AuthoredList() {
                                     <Show when={open() && rules.dirty()}> <em class="rulelist__dirty">*</em></Show>
                                 </span>
                                 <span class="rulelist__meta">
-                                    <span class={"rulelist__state rulelist__state--" + rule.mode}>{rule.mode}</span>
+                                    <span class={"rulelist__state rulelist__state--" + rule.mode}>{rule.mode[0].toUpperCase() + rule.mode.slice(1)}</span>
                                     <span class="rulelist__bad">
                                         {parsed().errors ? parsed().errors + " err" : ""}
                                     </span>
@@ -41,7 +41,7 @@ export function AuthoredList() {
             </div>
 
             <button class="new-rule" disabled={session.busy()} onClick={rules.create}>
-                + new managed rule
+                + New Managed Rule
             </button>
         </div>
     );

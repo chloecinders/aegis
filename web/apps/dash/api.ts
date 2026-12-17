@@ -192,12 +192,12 @@ export const post = <T,>(url: string, body: unknown) => call<T>(url, "POST", bod
 export const remove = <T,>(url: string) => call<T>(url, "DELETE");
 
 export function wording(error: Refusal | undefined): string {
-    if (error === "anonymous") return "signed out";
-    if (error === "forbidden") return "missing permissions";
-    if (error === "absent") return "no longer exists";
-    if (error === "unreachable") return "bot unreachable";
+    if (error === "anonymous") return "Signed out";
+    if (error === "forbidden") return "Missing permissions";
+    if (error === "absent") return "No longer exists";
+    if (error === "unreachable") return "Bot unreachable";
 
-    return "save failed";
+    return "Save failed";
 }
 
 export const signIn = () => "/login?next=" + encodeURIComponent(location.pathname + location.search);

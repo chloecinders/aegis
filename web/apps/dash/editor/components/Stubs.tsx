@@ -24,10 +24,10 @@ export function Stubs() {
                 fallback={
                     <>
                         <div class="colhead colhead--grey">
-                            <span>not subscribed</span>
+                            <span>Not Subscribed</span>
                         </div>
 
-                        <div class="hint">subscribe to set a response</div>
+                        <div class="hint">Subscribe to set a response</div>
                     </>
                 }>
                 <Show
@@ -35,7 +35,7 @@ export function Stubs() {
                     fallback={
                         <>
                             <div class="colhead colhead--grey">
-                                <span>response</span>
+                                <span>Response</span>
                             </div>
 
                             <div class="vocab">
@@ -51,7 +51,7 @@ export function Stubs() {
                         </>
                     }
                 >
-                    {(picked) => <ClauseDetail clause={picked()} back="response clauses" />}
+                    {(picked) => <ClauseDetail clause={picked()} back="Response Clauses" />}
                 </Show>
             </Show>
         </div>

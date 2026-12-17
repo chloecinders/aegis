@@ -12,33 +12,34 @@ interface Note {
     back?: string;
 }
 
-interface Line {
-    grouped: boolean;
-    opens: boolean;
-}
-
 function refusal(status: number): Note {
     if (status === 401)
         return {
-            title: "Sign in required",
+            title: "Sign In Required",
             body: "You do not have the required permissions to read this transcript.",
             back: "/login?next=" + encodeURIComponent(location.pathname),
         };
 
     if (status === 403)
         return {
-            title: "Not permitted",
+            title: "Not Permitted",
             body: "You do not have the required permissions to read this transcript.",
         };
 
-    return { title: "Transcript not found" };
+    return { title: "Transcript Not Found" };
 }
 
 function Head(props: { meta: Header | null; viewer: Viewer | null; fetched: boolean }) {
     const meta = () => props.meta;
 
+    const height = new ResizeObserver(([entry]) =>
+        document.documentElement.style.setProperty("--head", `${entry.target.getBoundingClientRect().height}px`),
+    );
+
+    onCleanup(() => height.disconnect());
+
     return (
-        <header class="head">
+        <header class="head" ref={(head) => height.observe(head)}>
             <div class="page">
                 <Top crumb={<span class="head__kind">Transcript</span>}>
                     <Show when={props.viewer}>{(account) => <Account viewer={account()} />}</Show>
@@ -88,14 +89,6 @@ function Said(props: { note: Note }) {
     );
 }
 
-function Split(props: { name: string }) {
-    return (
-        <div class="split">
-            <span>#{props.name}</span>
-        </div>
-    );
-}
-
 function bottom() {
     scrollTo(0, document.documentElement.scrollHeight);
 }
@@ -108,19 +101,39 @@ function Transcript() {
     const [feed, setFeed] = createSignal<Rendered[]>([]);
     const [ended, setEnded] = createSignal(false);
     const [loading, setLoading] = createSignal(false);
+    const [picked, setPicked] = createSignal<string | null>(null);
 
     let before: string | null = null;
     let fetching: Promise<void> | null = null;
 
-    const names = createMemo(() => new Map((head()?.channels || []).map((channel) => [channel.id, channel.name])));
+    const columns = () => head()?.spans_channels ?? false;
 
-    const lines = createMemo(() => {
-        const placed = new Map<string, Line>();
-
-        let anchor: Rendered | null = null;
-        let channel: string | null = null;
+    const channels = createMemo(() => {
+        const listed = [...(head()?.channels || [])];
+        const known = new Set(listed.map((channel) => channel.id));
 
         for (const message of feed()) {
+            if (known.has(message.channel)) continue;
+
+            known.add(message.channel);
+            listed.push({ id: message.channel, name: message.channel });
+        }
+
+        return listed;
+    });
+
+    const selected = () => picked() ?? feed().at(-1)?.channel ?? null;
+
+    const shown = createMemo(() =>
+        columns() ? feed().filter((message) => message.channel === selected()) : feed(),
+    );
+
+    const grouping = createMemo(() => {
+        const placed = new Map<string, boolean>();
+
+        let anchor: Rendered | null = null;
+
+        for (const message of shown()) {
             const grouped =
                 anchor !== null &&
                 !message.system &&
@@ -130,9 +143,7 @@ function Transcript() {
 
             if (!grouped) anchor = message;
 
-            placed.set(message.id, { grouped, opens: message.channel !== channel });
-
-            channel = message.channel;
+            placed.set(message.id, grouped);
         }
 
         return placed;
@@ -147,7 +158,7 @@ function Transcript() {
             try {
                 page = await messages(before);
             } catch {
-                setNote({ title: "Load failed" });
+                setNote({ title: "Load Failed" });
                 setEnded(true);
 
                 break;
@@ -178,9 +189,21 @@ function Transcript() {
     }
 
     async function reveal(id: string) {
-        while (!document.getElementById(`m${id}`) && !ended()) await more();
+        while (!feed().some((message) => message.id === id) && !ended()) await more();
+
+        const target = feed().find((message) => message.id === id);
+
+        if (target) setPicked(target.channel);
 
         location.hash = `m${id}`;
+    }
+
+    async function pick(channel: string) {
+        setPicked(channel);
+
+        if (document.body.scrollHeight <= innerHeight) await more();
+
+        bottom();
     }
 
     onMount(async () => {
@@ -234,20 +257,38 @@ function Transcript() {
 
                 <Show when={note()}>{(said) => <Said note={said()} />}</Show>
 
-                <div class="transcript__feed">
-                    <For each={feed()}>
-                        {(message) => [
-                            <Show when={head()?.spans_channels && lines().get(message.id)?.opens}>
-                                <Split name={names().get(message.channel) || message.channel} />
-                            </Show>,
-                            <Message
-                                message={message}
-                                grouped={lines().get(message.id)?.grouped}
-                                jumpable={head()?.jumpable}
-                                reveal={reveal}
-                            />,
-                        ]}
-                    </For>
+                <div class={columns() ? "transcript__body transcript__body--columns" : "transcript__body"}>
+                    <Show when={columns()}>
+                        <nav class="channels">
+                            <For each={channels()}>
+                                {(channel) => (
+                                    <button
+                                        class={
+                                            channel.id === selected()
+                                                ? "channels__channel channels__channel--on"
+                                                : "channels__channel"
+                                        }
+                                        onClick={() => pick(channel.id)}
+                                    >
+                                        #{channel.name}
+                                    </button>
+                                )}
+                            </For>
+                        </nav>
+                    </Show>
+
+                    <div class="transcript__feed">
+                        <For each={shown()}>
+                            {(message) => (
+                                <Message
+                                    message={message}
+                                    grouped={grouping().get(message.id)}
+                                    jumpable={head()?.jumpable}
+                                    reveal={reveal}
+                                />
+                            )}
+                        </For>
+                    </div>
                 </div>
             </main>
 

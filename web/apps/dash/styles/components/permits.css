@@ -15,8 +15,6 @@
 .permits__head {
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
     color: var(--dim);
     border-bottom-width: 2px;
 }
@@ -69,8 +67,6 @@
     padding: 5px 9px;
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
 
     &:hover,
     &.permits__remove--sure {
@@ -131,8 +127,6 @@
 .grant__title {
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: var(--dim);
 }
 
@@ -155,8 +149,6 @@
 .grant__said {
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: var(--dim);
 
     &.grant__said--ok {

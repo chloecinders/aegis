@@ -21,8 +21,6 @@
     margin: 0;
     font-size: 15px;
     font-weight: 900;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
     color: var(--ink);
 }
 

@@ -17,12 +17,12 @@ export function MessageLog() {
 
     async function open() {
         if (!user()) {
-            setSaid({ text: "provide a user id", kind: "bad" });
+            setSaid({ text: "Provide a user ID", kind: "bad" });
             return;
         }
 
         setBusy(true);
-        setSaid({ text: "building", kind: "" });
+        setSaid({ text: "Building", kind: "" });
 
         const answer = await post<Built>(API.message_log(guild().id), { user: user() });
 
@@ -39,17 +39,17 @@ export function MessageLog() {
     return (
         <>
             <div class="section">
-                <span>message log</span>
+                <span>Message Log</span>
             </div>
 
             <div class="grant">
                 <div class="grant__line">
                     <label class="grant__label grant__label--wide">
-                        <span class="grant__title">user</span>
+                        <span class="grant__title">User</span>
                         <input
                             class="grant__input"
                             value={user()}
-                            placeholder="user id"
+                            placeholder="User ID"
                             inputmode="numeric"
                             onInput={(e) => setUser(e.currentTarget.value.trim())}
                             onKeyDown={(e) => e.key === "Enter" && open()}
@@ -61,7 +61,7 @@ export function MessageLog() {
                     <span class={said() ? "grant__said grant__said--" + said()?.kind : "grant__said"}>{said() ? said()?.text : ""}</span>
 
                     <button class="dashboard__button" disabled={busy()} onClick={open}>
-                        open
+                        Open
                     </button>
                 </div>
             </div>

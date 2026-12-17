@@ -16,7 +16,7 @@ export function Vocab() {
                 fallback={
                     <>
                         <div class="colhead">
-                            <span>clauses</span>
+                            <span>Clauses</span>
                         </div>
 
                         <div>
@@ -34,7 +34,7 @@ export function Vocab() {
                     </>
                 }
             >
-                {(picked) => <ClauseDetail clause={picked()} back="all clauses" />}
+                {(picked) => <ClauseDetail clause={picked()} back="All Clauses" />}
             </Show>
         </div>
     );

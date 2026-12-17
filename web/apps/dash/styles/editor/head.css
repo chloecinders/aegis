@@ -13,7 +13,6 @@
     line-height: 0.82;
     letter-spacing: -2.4px;
     font-weight: 900;
-    text-transform: uppercase;
     outline: 0;
 
     &:focus {
@@ -25,8 +24,6 @@
     margin: 7px 0 0;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
     color: var(--dim);
 
     &.rulehead__sub--warned {
@@ -62,8 +59,6 @@
 .rulehead__status {
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: var(--dim);
 
     &.rulehead__status--dirty {
@@ -86,8 +81,6 @@
     padding: 11px 18px;
     font-size: 11.5px;
     font-weight: 800;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
     background: var(--rule);
     color: var(--mid);
     border-right: 2px solid var(--sunk);

@@ -126,7 +126,7 @@ export function Command(props: { cmd: Documented; prose: string }) {
                 </Show>
 
                 <Badges label="Required Permissions" names={cmd().user} />
-                <Badges label="One of these Permissions" names={cmd().one_of} />
+                <Badges label="One of These Permissions" names={cmd().one_of} />
             </div>
 
             <h2>Usage</h2>

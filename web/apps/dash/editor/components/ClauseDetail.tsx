@@ -23,7 +23,7 @@ export function ClauseDetail(props: { clause: Clause; back: string }) {
                     when={props.clause.values.length}
                     fallback={
                         <div class="hint" style="border-top:1px solid var(--rule)">
-                            nothing
+                            Nothing
                         </div>
                     }
                 >

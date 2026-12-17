@@ -18,16 +18,16 @@ export function Navbar() {
         return view && !session.authored ? "/dashboard/" + encodeURIComponent(view.id) : "/dashboard";
     };
     const open = () => managed.open() || rules.open();
-    const now = () => open()?.name ?? "none";
+    const now = () => open()?.name ?? "None";
 
     const crumb = (
         <span class="crumb">
             <Show when={!ACTIVITY}>
-                <A href="/dashboard">servers</A>
+                <A href="/dashboard">Servers</A>
                 <span>/</span>
             </Show>
 
-            <A href={back()}>{session.view()?.name ?? "server"}</A>
+            <A href={back()}>{session.view()?.name ?? "Server"}</A>
             <span>/</span>
             <span class="crumb__now">{now()}</span>
         </span>
@@ -36,7 +36,7 @@ export function Navbar() {
     return (
         <Top embedded={ACTIVITY} link={A} crumb={crumb}>
             <Show when={!ACTIVITY}>
-                <a href="/logout">sign out</a>
+                <a href="/logout">Sign Out</a>
             </Show>
         </Top>
     );
@@ -58,7 +58,7 @@ export function Frame(props: { children: JSX.Element }) {
                     when={!session.refused()}
                     fallback={<RefusalNotice error={session.refused()} kept={session.authored} />}
                 >
-                    <Show when={session.ready()} fallback={<div class="editor__loading">loading</div>}>
+                    <Show when={session.ready()} fallback={<div class="editor__loading">Loading</div>}>
                         <Show when={open()}>
                             <Head />
                         </Show>
@@ -67,7 +67,7 @@ export function Frame(props: { children: JSX.Element }) {
                     </Show>
                 </Show>
 
-                <Footer class="editor__footer" stamp={ACTIVITY ? "in discord" : location.host} />
+                <Footer class="editor__footer" stamp={ACTIVITY ? "In Discord" : location.host} />
 
                 <Dialog />
             </div>

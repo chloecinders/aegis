@@ -14,8 +14,6 @@
     padding: 11px 18px;
     font-weight: 800;
     font-size: 12px;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
     background: var(--teal);
     color: #101010;
     border: 0;
@@ -52,7 +50,6 @@
     line-height: 0.8;
     letter-spacing: -3px;
     font-weight: 900;
-    text-transform: uppercase;
 }
 
 .band__sub {
@@ -104,8 +101,6 @@
     padding: 11px 16px 9px;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
     color: var(--dim);
     border-bottom: 3px solid transparent;
     margin-bottom: -2px;
@@ -130,13 +125,10 @@
     border-bottom: 2px solid var(--ink);
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
 }
 
 .section__link {
     color: var(--teal);
-    letter-spacing: 1.3px;
 
     &:hover {
         color: var(--red);
@@ -148,8 +140,6 @@
     padding: 2px 8px 3px;
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: #101010;
 
     &.pill--active {
@@ -197,6 +187,5 @@
 
     .tabs__tab {
         padding: 11px 10px 9px;
-        letter-spacing: 1px;
     }
 }

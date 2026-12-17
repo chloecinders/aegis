@@ -13,7 +13,6 @@
     line-height: 0.74;
     letter-spacing: -5px;
     font-weight: 900;
-    text-transform: uppercase;
     color: var(--red);
 }
 
@@ -37,8 +36,6 @@
     padding: 11px 18px;
     font-weight: 800;
     font-size: 12px;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
     background: var(--teal);
     color: #101010;
     white-space: nowrap;
@@ -83,8 +80,6 @@
     color: #101010;
     font-size: 15px;
     font-weight: 800;
-    letter-spacing: 0.3px;
-    text-transform: uppercase;
     padding: 3px 9px 4px;
 }
 
@@ -102,8 +97,6 @@
     border-bottom: 3px solid var(--teal);
     font-weight: 800;
     font-size: 12px;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
     padding-bottom: 1px;
 
     &:hover {

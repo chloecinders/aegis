@@ -10,7 +10,7 @@ function Attachment(props: { url: string }) {
     return (
         <Switch>
             <Match when={broken()}>
-                <span class="message__lost">image unavailable</span>
+                <span class="message__lost">Image unavailable</span>
             </Match>
 
             <Match when={image()}>
@@ -27,7 +27,7 @@ function Attachment(props: { url: string }) {
 
             <Match when={!image()}>
                 <a class="message__file" href={props.url} rel="noreferrer">
-                    attachment
+                    Attachment
                 </a>
             </Match>
         </Switch>
@@ -97,7 +97,7 @@ export function Message(props: {
                         <span class="message__time">{new Date(message().at).toLocaleString()}</span>
 
                         <Show when={message().system}>
-                            <span class="message__tag">system</span>
+                            <span class="message__tag">System</span>
                         </Show>
                     </div>
                 </Show>
@@ -105,14 +105,14 @@ export function Message(props: {
                 <Show when={message().reply_to}>
                     <Show
                         when={message().reply_collected}
-                        fallback={<span class="message__reply">replied</span>}
+                        fallback={<span class="message__reply">Replied</span>}
                     >
                         <a
                             class="message__reply message__reply--open"
                             href={`#m${message().reply_to}`}
                             onClick={reveal}
                         >
-                            replied
+                            Replied
                         </a>
                     </Show>
                 </Show>
@@ -122,7 +122,7 @@ export function Message(props: {
                 <For each={edits()}>
                     {(edit) => (
                         <div class="message__edit">
-                            <span class="message__edited">edited {clock(edit.at)}</span>
+                            <span class="message__edited">Edited {clock(edit.at)}</span>
                             <div class="message__text">{edit.content}</div>
                         </div>
                     )}
@@ -138,15 +138,15 @@ export function Message(props: {
             <Show when={!gone() && props.jumpable}>
                 <div class="message__acts">
                     <a class="message__act" href={`discord://-${path()}`}>
-                        open discord
+                        Open Discord
                     </a>
 
                     <a class="message__act" href={jump()} target="_blank" rel="noreferrer">
-                        open web
+                        Open Web
                     </a>
 
                     <a class="message__act" href={jump()} rel="noreferrer" onClick={copy}>
-                        {copied() ? "copied" : "copy link"}
+                        {copied() ? "Copied" : "Copy Link"}
                     </a>
                 </div>
             </Show>

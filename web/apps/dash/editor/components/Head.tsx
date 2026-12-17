@@ -14,7 +14,7 @@ function Name() {
 
     createEffect(() => {
         const open = managed.open() || rules.open();
-        const wanted = open ? open.name : "no rules";
+        const wanted = open ? open.name : "No Rules";
 
         if (box.textContent !== wanted && document.activeElement !== box) box.textContent = wanted;
     });
@@ -38,7 +38,7 @@ function Name() {
                 }
             }}
         >
-            loading
+            Loading
         </h1>
     );
 }
@@ -70,7 +70,7 @@ function Ladder() {
         if (!rules.open()) return;
 
         if (mode !== "disabled" && editing.reading().errors) {
-            session.say("rule has errors", "bad");
+            session.say("Rule has errors", "bad");
             return;
         }
 
@@ -93,7 +93,7 @@ function Ladder() {
                             .join(" ")}
                         onClick={() => pick(mode)}
                     >
-                        {mode}
+                        {mode[0].toUpperCase() + mode.slice(1)}
                     </button>
                 )}
             </For>
@@ -106,7 +106,7 @@ function Status() {
 
     const pending = () => (managed.open() ? managed.unsaved() : rules.dirty());
     const kind = () => (session.said() ? session.said()?.kind : pending() ? "dirty" : "");
-    const text = () => (session.said() ? session.said()?.text : pending() ? "unsaved changes" : "");
+    const text = () => (session.said() ? session.said()?.text : pending() ? "Unsaved changes" : "");
 
     return <span class={kind() ? "rulehead__status rulehead__status--" + kind() : "rulehead__status"}>{text()}</span>;
 }
@@ -117,21 +117,21 @@ function Own() {
     return (
         <div class="rulehead__acts">
             <button class="editor__button" disabled={!rules.dirty() || session.busy()} onClick={rules.commit}>
-                save
+                Save
             </button>
             <button
                 class="editor__button editor__button--line"
                 disabled={!rules.dirty() || session.busy()}
                 onClick={rules.revert}
             >
-                revert
+                Revert
             </button>
             <button
                 class="editor__button editor__button--danger"
                 disabled={!rules.open() || session.busy()}
                 onClick={rules.remove}
             >
-                delete
+                Delete
             </button>
         </div>
     );
@@ -150,26 +150,26 @@ function Shared(props: { managed: Taken }) {
                         disabled={session.busy() || props.managed.offered === "disabled"}
                         onClick={managed.subscribe}
                     >
-                        subscribe
+                        Subscribe
                     </button>
                 }
             >
                 <button class="editor__button" disabled={!managed.unsaved() || session.busy()} onClick={managed.keep}>
-                    save
+                    Save
                 </button>
                 <button
                     class="editor__button editor__button--line"
                     disabled={!managed.unsaved() || session.busy()}
                     onClick={managed.restore}
                 >
-                    revert
+                    Revert
                 </button>
                 <button
                     class="editor__button editor__button--danger"
                     disabled={session.busy()}
                     onClick={managed.leave}
                 >
-                    unsubscribe
+                    Unsubscribe
                 </button>
             </Show>
         </div>
@@ -188,13 +188,13 @@ export function Head() {
     const sub = () => {
         const open = managed.open();
 
-        if (open) return open.mode ? open.id : open.id + " · not subscribed";
+        if (open) return open.mode ? open.id : open.id + " · Not Subscribed";
 
         const own = rules.open();
 
         if (!own) return session.view()?.name ?? "";
 
-        return own.id + " · " + own.mode;
+        return own.id + " · " + own.mode[0].toUpperCase() + own.mode.slice(1);
     };
 
     return (

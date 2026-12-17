@@ -13,13 +13,13 @@ function Derived() {
         const observed = preview.observed();
 
         return [
-            ["mentions", observed.mentions],
-            ["links", observed.links],
-            ["invites", observed.invites],
-            ["attachments", observed.attachments],
-            ["animated", observed.animated],
-            ["age", showDuration(observed.age)],
-            ["punishments", punishmentCount(observed.record, "punishments")],
+            ["Mentions", observed.mentions],
+            ["Links", observed.links],
+            ["Invites", observed.invites],
+            ["Attachments", observed.attachments],
+            ["Animated", observed.animated],
+            ["Age", showDuration(observed.age)],
+            ["Punishments", punishmentCount(observed.record, "punishments")],
         ];
     };
 
@@ -47,17 +47,17 @@ function Trace() {
     return (
         <>
             <div class="colhead colhead--grey">
-                <span>trace</span>
+                <span>Trace</span>
                 <span>
                     <Show when={rules.open() && trace().length}>
-                        {(editing.result().matched ? "match" : "no match") + " · " + hit() + " / " + trace().length}
+                        {(editing.result().matched ? "Match" : "No Match") + " · " + hit() + " / " + trace().length}
                     </Show>
                 </span>
             </div>
 
             <div class="trace">
-                <Show when={rules.open()} fallback={<div class="trace__none">no rule open</div>}>
-                    <Show when={trace().length} fallback={<div class="trace__none">no clauses</div>}>
+                <Show when={rules.open()} fallback={<div class="trace__none">No rule open</div>}>
+                    <Show when={trace().length} fallback={<div class="trace__none">No clauses</div>}>
                         <For each={trace()}>
                             {(t) => (
                                 <div class={"trace__row trace__row--" + t.state}>
@@ -82,14 +82,14 @@ export function Preview() {
 
         return found.length
             ? found.map((one) => ({ id: one.id, label: "#" + one.name }))
-            : [{ id: "0", label: "no channels found" }];
+            : [{ id: "0", label: "No Channels Found" }];
     };
 
     return (
         <div class="preview">
             <div class="preview__side">
                 <div class="colhead colhead--teal">
-                    <span>sample</span>
+                    <span>Sample</span>
                 </div>
 
                 <div class="pad">
@@ -101,7 +101,7 @@ export function Preview() {
                         onInput={(e) => preview.setSample(e.currentTarget.value)}
                     />
 
-                    <span class="preview__label">source</span>
+                    <span class="preview__label">Source</span>
 
                     <div class="chips">
                         <For each={SOURCES}>
@@ -122,11 +122,11 @@ export function Preview() {
                         </For>
                     </div>
 
-                    <span class="preview__label">author and message</span>
+                    <span class="preview__label">Author and Message</span>
 
                     <div class="fields">
                         <div class="fields__field">
-                            <label class="fields__label" for="age">account age</label>
+                            <label class="fields__label" for="age">Account Age</label>
                             <select
                                 class="fields__select"
                                 id="age"
@@ -135,10 +135,10 @@ export function Preview() {
                             >
                                 <For
                                     each={[
-                                        ["3d", "3 days"],
-                                        ["7d", "7 days"],
-                                        ["30d", "30 days"],
-                                        ["1y", "1 year"],
+                                        ["3d", "3 Days"],
+                                        ["7d", "7 Days"],
+                                        ["30d", "30 Days"],
+                                        ["1y", "1 Year"],
                                     ]}
                                 >
                                     {([value, label]) => <option value={value}>{label}</option>}
@@ -147,7 +147,7 @@ export function Preview() {
                         </div>
 
                         <div class="fields__field">
-                            <label class="fields__label" for="atts">attachments</label>
+                            <label class="fields__label" for="atts">Attachments</label>
                             <input
                                 class="fields__input"
                                 id="atts"
@@ -160,7 +160,7 @@ export function Preview() {
                         </div>
 
                         <div class="fields__field">
-                            <label class="fields__label" for="animated">animated</label>
+                            <label class="fields__label" for="animated">Animated</label>
                             <input
                                 class="fields__input"
                                 id="animated"
@@ -173,14 +173,14 @@ export function Preview() {
                         </div>
 
                         <div class="fields__field">
-                            <label class="fields__label" for="roles">role</label>
+                            <label class="fields__label" for="roles">Role</label>
                             <select
                                 class="fields__select"
                                 id="roles"
                                 value={preview.role()}
                                 onChange={(e) => preview.setRole(e.currentTarget.value)}
                             >
-                                <option value="none">none</option>
+                                <option value="none">None</option>
                                 <For each={session.view()?.roles ?? []}>
                                     {(role) => <option value={role.id}>{role.name}</option>}
                                 </For>
@@ -188,19 +188,19 @@ export function Preview() {
                         </div>
 
                         <div class="fields__field">
-                            <label class="fields__label" for="perm">permission</label>
+                            <label class="fields__label" for="perm">Permission</label>
                             <select
                                 class="fields__select"
                                 id="perm"
                                 value={preview.permission()}
                                 onChange={(e) => preview.setPermission(e.currentTarget.value)}>
-                                <option value="none">none</option>
+                                <option value="none">None</option>
                                 <For each={PERMISSIONS}>{(permission) => <option value={permission}>{permission}</option>}</For>
                             </select>
                         </div>
 
                         <div class="fields__field">
-                            <label class="fields__label" for="chan">channel</label>
+                            <label class="fields__label" for="chan">Channel</label>
                             <select
                                 class="fields__select"
                                 id="chan"
@@ -212,13 +212,13 @@ export function Preview() {
                         </div>
                     </div>
 
-                    <span class="preview__label">log counts within the rule window</span>
+                    <span class="preview__label">Log Counts Within the Rule Window</span>
 
                     <div class="fields">
                         <For each={KEPT}>
                             {(measure) => (
                                 <div class="fields__field">
-                                    <label class="fields__label" for={measure}>{measure}</label>
+                                    <label class="fields__label" for={measure}>{measure[0].toUpperCase() + measure.slice(1)}</label>
                                     <input
                                         class="fields__input"
                                         id={measure}

@@ -16,7 +16,6 @@ main {
     h3 {
         font-weight: 900;
         letter-spacing: -0.6px;
-        text-transform: uppercase;
         margin: 0 0 10px;
     }
 
@@ -78,8 +77,6 @@ main {
     padding: 10px 18px;
     font-weight: 800;
     font-size: 12px;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
 
     &:hover {
         background: var(--red);

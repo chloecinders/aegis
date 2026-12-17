@@ -22,16 +22,16 @@ function label(guild: View, scope: string, id: string): string {
     if (scope === "role") {
         const role = find(guild.roles, id);
 
-        return role ? "@" + role.name : "unknown role " + id;
+        return role ? "@" + role.name : "Unknown role " + id;
     }
 
     if (scope === "channel") {
         const channel = find(guild.channels, id);
 
-        return channel ? "#" + channel.name : "unknown channel " + id;
+        return channel ? "#" + channel.name : "Unknown channel " + id;
     }
 
-    return "member " + id;
+    return "Member " + id;
 }
 
 function Row(props: {
@@ -56,7 +56,7 @@ function Row(props: {
     return (
         <div class="permits__row">
             <span class="permits__id">#{props.rule.id}</span>
-            <span class={"pill pill--" + props.rule.effect}>{props.rule.effect}</span>
+            <span class={"pill pill--" + props.rule.effect}>{props.rule.effect[0].toUpperCase() + props.rule.effect.slice(1)}</span>
             <span class="permits__target">{props.rule.target}</span>
             <span class="permits__subject">{label(props.guild, props.rule.scope, props.rule.subject)}</span>
 
@@ -71,11 +71,11 @@ function Row(props: {
                 when={props.confirming}
                 fallback={
                     <button class="permits__remove" onClick={() => props.onConfirm(props.rule.id)}>
-                        remove
+                        Remove
                     </button>
                 }>
                 <button class="permits__remove permits__remove--sure" onClick={() => props.onRemove(props.rule.id)}>
-                    confirm
+                    Confirm
                 </button>
             </Show>
         </div>
@@ -95,19 +95,19 @@ function Grant(props: { guild: View; vocabulary: Vocabulary; onWritten: () => vo
 
     async function save() {
         if (!subject()) {
-            setSaid({ text: "provide a subject", kind: "bad" });
+            setSaid({ text: "Provide a subject", kind: "bad" });
             return;
         }
 
         const ranking = Number(priority().trim() || "0");
 
         if (!Number.isInteger(ranking)) {
-            setSaid({ text: "expected a whole number", kind: "bad" });
+            setSaid({ text: "Expected a whole number", kind: "bad" });
             return;
         }
 
         setBusy(true);
-        setSaid({ text: "saving", kind: "" });
+        setSaid({ text: "Saving", kind: "" });
 
         const answer = await post<Permission>(API.permissions(props.guild.id), {
             scope: scope(),
@@ -126,7 +126,7 @@ function Grant(props: { guild: View; vocabulary: Vocabulary; onWritten: () => vo
 
         setTarget("*");
         setPriority("0");
-        setSaid({ text: "saved", kind: "ok" });
+        setSaid({ text: "Saved", kind: "ok" });
         props.onWritten();
     }
 
@@ -134,15 +134,15 @@ function Grant(props: { guild: View; vocabulary: Vocabulary; onWritten: () => vo
         <div class="grant">
             <div class="grant__line">
                 <label class="grant__label">
-                    <span class="grant__title">effect</span>
+                    <span class="grant__title">Effect</span>
                     <select class="grant__select" value={effect()} onChange={(e) => setEffect(e.currentTarget.value)}>
-                        <option value="allow">allow</option>
-                        <option value="deny">deny</option>
+                        <option value="allow">Allow</option>
+                        <option value="deny">Deny</option>
                     </select>
                 </label>
 
                 <label class="grant__label">
-                    <span class="grant__title">scope</span>
+                    <span class="grant__title">Scope</span>
                     <select
                         class="grant__select"
                         value={scope()}
@@ -150,14 +150,14 @@ function Grant(props: { guild: View; vocabulary: Vocabulary; onWritten: () => vo
                             setScope(e.currentTarget.value);
                             setSubject("");
                         }}>
-                        <option value="role">role</option>
-                        <option value="member">member</option>
-                        <option value="channel">channel</option>
+                        <option value="role">Role</option>
+                        <option value="member">Member</option>
+                        <option value="channel">Channel</option>
                     </select>
                 </label>
 
                 <label class="grant__label grant__label--wide">
-                    <span class="grant__title">subject</span>
+                    <span class="grant__title">Subject</span>
 
                     <Show
                         when={scope() !== "member"}
@@ -165,13 +165,13 @@ function Grant(props: { guild: View; vocabulary: Vocabulary; onWritten: () => vo
                             <input
                                 class="grant__input"
                                 value={subject()}
-                                placeholder="member id"
+                                placeholder="Member ID"
                                 inputmode="numeric"
                                 onInput={(e) => setSubject(e.currentTarget.value.trim())}
                             />
                         }>
                         <select class="grant__select" value={subject()} onChange={(e) => setSubject(e.currentTarget.value)}>
-                            <option value="">unset</option>
+                            <option value="">Unset</option>
 
                             <For each={subjects()}>
                                 {(one) => <option value={one.id}>{(scope() === "role" ? "@" : "#") + one.name}</option>}
@@ -181,11 +181,11 @@ function Grant(props: { guild: View; vocabulary: Vocabulary; onWritten: () => vo
                 </label>
 
                 <label class="grant__label grant__label--wide">
-                    <span class="grant__title">target</span>
+                    <span class="grant__title">Target</span>
                     <select class="grant__select" value={target()} onChange={(e) => setTarget(e.currentTarget.value)}>
-                        <option value="*">everything</option>
+                        <option value="*">Everything</option>
 
-                        <optgroup label="whole categories">
+                        <optgroup label="Whole Categories">
                             <For each={props.vocabulary.categories}>
                                 {(category) => <option value={"@" + category}>@{category}</option>}
                             </For>
@@ -204,7 +204,7 @@ function Grant(props: { guild: View; vocabulary: Vocabulary; onWritten: () => vo
                 </label>
 
                 <label class="grant__label grant__label--narrow">
-                    <span class="grant__title">priority</span>
+                    <span class="grant__title">Priority</span>
                     <input
                         class="grant__input"
                         value={priority()}
@@ -218,7 +218,7 @@ function Grant(props: { guild: View; vocabulary: Vocabulary; onWritten: () => vo
                 <span class={said() ? "grant__said grant__said--" + said()?.kind : "grant__said"}>{said() ? said()?.text : ""}</span>
 
                 <button class="dashboard__button" disabled={busy()} onClick={save}>
-                    save
+                    Save
                 </button>
             </div>
         </div>
@@ -263,21 +263,21 @@ export function Permits() {
             {(loaded) => (
                 <Show when={!loaded().error} fallback={<Explain error={loaded().error} />}>
                     <div class="section">
-                        <span>permissions</span>
+                        <span>Permissions</span>
                     </div>
 
                     <Show
                         when={loaded().rules.length}
                         fallback={
-                            <Note headline="no permission rules found" />
+                            <Note headline="No Permission Rules Found" />
                         }>
                         <div class="permits">
                             <div class="permits__head">
-                                <span>rule</span>
-                                <span>effect</span>
-                                <span>target</span>
-                                <span>subject</span>
-                                <span>priority</span>
+                                <span>Rule</span>
+                                <span>Effect</span>
+                                <span>Target</span>
+                                <span>Subject</span>
+                                <span>Priority</span>
                                 <span />
                             </div>
 
@@ -296,13 +296,13 @@ export function Permits() {
                         </div>
 
                         <p class="permits__aside">
-                            listed in the order they resolve. highest priority first, then most specific: member over
+                            Listed in the order they resolve. Highest priority first, then most specific: member over
                             role, role over channel.
                         </p>
                     </Show>
 
                     <div class="section">
-                        <span>new rule</span>
+                        <span>New Rule</span>
                     </div>
 
                     <Grant guild={guild()} vocabulary={loaded().vocabulary} onWritten={refetch} />

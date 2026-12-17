@@ -1,9 +1,13 @@
+use std::collections::HashMap;
+
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use chrono::{DateTime, Utc};
+use futures::future::join_all;
 use serde::{Deserialize, Serialize};
+use serenity::all::UserId;
 
 use crate::domain::Snowflake;
 use crate::features::archive::images;
@@ -210,6 +214,32 @@ pub async fn messages(
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
+    let mut unsaved: Vec<Snowflake> = page
+        .messages
+        .iter()
+        .filter(|stored| stored.author_avatar_url.is_none())
+        .map(|stored| stored.author)
+        .collect();
+
+    unsaved.sort_unstable();
+    unsaved.dedup();
+
+    let discord = &web.discord;
+    let current: HashMap<Snowflake, String> =
+        join_all(unsaved.into_iter().map(|author| async move {
+            let user = discord.get_user(UserId::new(author)).await.ok()?;
+
+            Some((
+                author,
+                user.avatar_url()
+                    .unwrap_or_else(|| user.default_avatar_url()),
+            ))
+        }))
+        .await
+        .into_iter()
+        .flatten()
+        .collect();
+
     let logged = format!("/api/transcript/{guild}/{id}/logged");
     let logged = logged.as_str();
 
@@ -222,7 +252,9 @@ pub async fn messages(
             author: stored.author,
             name: stored.author_name,
             display: stored.author_display_name,
-            avatar: stored.author_avatar_url,
+            avatar: stored
+                .author_avatar_url
+                .or_else(|| current.get(&stored.author).cloned()),
             reply_to: stored.referenced,
             reply_collected: stored.referenced_collected,
             content: open(key.as_ref(), stored.content.as_deref()),

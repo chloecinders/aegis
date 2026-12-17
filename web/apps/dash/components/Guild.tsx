@@ -25,19 +25,19 @@ function Tabs(props: { guild: string }) {
     return (
         <nav class="tabs">
             <A class="tabs__tab" href={tab(props.guild, "")} end activeClass="tabs__tab--on">
-                rules
+                Rules
             </A>
             <A class="tabs__tab" href={tab(props.guild, "/logs")} activeClass="tabs__tab--on">
-                logs
+                Logs
             </A>
             <A class="tabs__tab" href={tab(props.guild, "/permissions")} activeClass="tabs__tab--on">
-                permissions
+                Permissions
             </A>
             <A class="tabs__tab" href={tab(props.guild, "/errors")} activeClass="tabs__tab--on">
-                errors
+                Errors
             </A>
             <A class="tabs__tab" href={tab(props.guild, "/message_log")} activeClass="tabs__tab--on">
-                message log
+                Message Log
             </A>
         </nav>
     );
@@ -61,7 +61,7 @@ export function Guild(props: { children?: JSX.Element }) {
                         </div>
                         <div class="band__acts">
                             <A class="dashboard__button dashboard__button--line" href="/dashboard">
-                                all servers
+                                All Servers
                             </A>
                         </div>
                     </div>

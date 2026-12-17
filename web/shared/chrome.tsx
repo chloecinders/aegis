@@ -77,7 +77,7 @@ export function Account(props: { viewer: Viewer }) {
             </Show>
             <span>{props.viewer.display || props.viewer.name}</span>
             <a class="account__signout" href="/logout">
-                sign out
+                Sign Out
             </a>
         </span>
     );

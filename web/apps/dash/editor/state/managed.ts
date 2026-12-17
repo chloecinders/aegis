@@ -69,7 +69,7 @@ export function createManaged(session: Session, focus: Focus, editing: Editing, 
         }
 
         setList(index(), adoptOffer(answer.value));
-        session.say("saved", "");
+        session.say("Saved", "");
 
         return answer.value;
     }
@@ -101,7 +101,7 @@ export function createManaged(session: Session, focus: Focus, editing: Editing, 
 
             if (!offer || session.busy()) return;
 
-            const taken = await push(offer, { mode: "disabled", response: "then delete" }, "subscribing");
+            const taken = await push(offer, { mode: "disabled", response: "then delete" }, "Subscribing");
 
             if (taken) editing.load(taken.response, "response");
         },
@@ -110,7 +110,7 @@ export function createManaged(session: Session, focus: Focus, editing: Editing, 
 
             if (!offer || session.busy() || !unsaved()) return;
 
-            push(offer, { mode: offer.mode, response: editing.draft() }, "saving");
+            push(offer, { mode: offer.mode, response: editing.draft() }, "Saving");
         },
         restore() {
             const offer = open();
@@ -134,8 +134,8 @@ export function createManaged(session: Session, focus: Focus, editing: Editing, 
             if (!offer || session.busy()) return;
 
             const yes = await ask({
-                headline: "unsubscribe from " + offer.name + "?",
-                confirm: "unsubscribe",
+                headline: "Unsubscribe from " + offer.name + "?",
+                confirm: "Unsubscribe",
                 danger: true,
             });
 
@@ -151,7 +151,7 @@ export function createManaged(session: Session, focus: Focus, editing: Editing, 
             );
 
             editing.load("", "response");
-            session.say("unsubscribed from " + offer.name, "");
+            session.say("Unsubscribed from " + offer.name, "");
         },
     };
 }

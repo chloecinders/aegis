@@ -61,14 +61,14 @@ impl Meta {
         match self.scope {
             Scope::Channel => match &self.channel_name {
                 Some(name) => format!("#{name}"),
-                None => String::from("deleted channel"),
+                None => String::from("Deleted Channel"),
             },
             Scope::User | Scope::Cleared => match (&self.subject_name, self.subject) {
-                (Some(name), _) => format!("messages from {name}"),
-                (None, Some(subject)) => format!("messages from {subject}"),
-                (None, None) => String::from("messages from a member"),
+                (Some(name), _) => format!("Messages from {name}"),
+                (None, Some(subject)) => format!("Messages from {subject}"),
+                (None, None) => String::from("Messages from a Member"),
             },
-            Scope::Selection => format!("{} purged messages", self.total),
+            Scope::Selection => format!("{} Purged Messages", self.total),
         }
     }
 }

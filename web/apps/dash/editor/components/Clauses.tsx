@@ -266,7 +266,7 @@ export function Clauses() {
     return (
         <>
             <div class="editbar">
-                <span class="editbar__label">clauses</span>
+                <span class="editbar__label">Clauses</span>
                 <span class="editbar__counts">
                     <Show when={reading().errors}>
                         <span class="editbar__errors">
@@ -351,7 +351,7 @@ export function Clauses() {
                         <div class="complete" ref={box} hidden={!pop.open}>
                             <Show
                                 when={pop.items.length}
-                                fallback={<div class="complete__none">no {pop.kind} found</div>}
+                                fallback={<div class="complete__none">No {pop.kind} found</div>}
                             >
                                 <For each={pop.items}>
                                     {(x, i) => (

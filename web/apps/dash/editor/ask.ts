@@ -36,8 +36,8 @@ export function answer(yes: boolean) {
 
 export const discard = (name: string) =>
     ask({
-        headline: "discard changes?",
-        body: "unsaved edits on " + name,
-        confirm: "discard",
+        headline: "Discard Changes?",
+        body: "Unsaved edits on " + name,
+        confirm: "Discard",
         danger: true,
     });

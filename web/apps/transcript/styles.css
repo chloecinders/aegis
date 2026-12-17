@@ -38,8 +38,6 @@
 .head__kind {
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
     color: #101010;
     background: var(--teal);
     padding: 3px 9px 4px;
@@ -55,7 +53,6 @@
     line-height: 0.95;
     letter-spacing: -1.2px;
     font-weight: 900;
-    text-transform: uppercase;
     word-break: break-word;
 }
 
@@ -65,8 +62,6 @@
     margin-top: 8px;
     font-family: var(--mono);
     font-size: 11px;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
     color: var(--dim);
 }
 
@@ -182,8 +177,6 @@ main {
     width: fit-content;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: var(--dim);
     border-left: 2px solid var(--rule);
     padding-left: 8px;
@@ -205,8 +198,6 @@ main {
     display: block;
     font-family: var(--mono);
     font-size: 10px;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
     color: var(--dim);
 }
 
@@ -214,8 +205,6 @@ main {
     font-family: var(--mono);
     font-size: 10px;
     font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
     padding: 2px 7px 3px;
     margin-left: 8px;
     white-space: nowrap;
@@ -240,8 +229,6 @@ main {
 .message__act {
     font-family: var(--mono);
     font-size: 10px;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
     color: var(--dim);
     border: 1px solid var(--rule);
     padding: 3px 8px 4px;
@@ -261,8 +248,6 @@ main {
     display: inline-block;
     font-family: var(--mono);
     font-size: 11px;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
     color: var(--teal);
     border: 1px solid var(--rule);
     padding: 3px 8px 4px;
@@ -288,8 +273,6 @@ main {
     display: inline-block;
     font-family: var(--mono);
     font-size: 11px;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
     color: var(--red);
     border: 1px dashed var(--rule);
     padding: 3px 8px 4px;
@@ -303,24 +286,48 @@ main {
     display: block;
 }
 
-.split {
+.transcript__body--columns {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.channels {
+    position: sticky;
+    top: calc(var(--head) + 11px);
     display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 18px -12px 8px;
-    padding: 0 12px;
+    flex-direction: column;
+    max-height: calc(100vh - var(--head) - 22px);
+    overflow-y: auto;
+    border-right: 1px solid var(--rule);
+    padding: 7px 0;
+}
+
+.channels__channel {
+    font: inherit;
     font-family: var(--mono);
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    color: var(--teal);
+    text-align: left;
+    color: var(--dim);
+    background: none;
+    border: 0;
+    border-left: 2px solid transparent;
+    padding: 6px 12px 7px 10px;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 
-    &:after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: var(--rule);
+    &:hover {
+        color: var(--ink);
+        background: var(--panel);
+    }
+
+    &.channels__channel--on {
+        color: var(--teal);
+        border-left-color: var(--teal);
     }
 }
 
@@ -328,8 +335,6 @@ main {
     padding: 0 0 16px;
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
     color: var(--dim);
 }
 
@@ -347,7 +352,6 @@ main {
     font-size: 16px;
     font-weight: 900;
     letter-spacing: -0.3px;
-    text-transform: uppercase;
 }
 
 .note__body {
@@ -362,8 +366,6 @@ main {
     margin-top: 12px;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
     color: #101010;
     background: var(--teal);
     padding: 7px 13px;
@@ -401,5 +403,32 @@ main {
 
     .message {
         gap: 10px;
+    }
+
+    .transcript__body--columns {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .channels {
+        top: var(--head);
+        z-index: 1;
+        flex-direction: row;
+        max-height: none;
+        overflow-x: auto;
+        background: var(--bg);
+        border-right: 0;
+        border-bottom: 1px solid var(--rule);
+        padding: 0;
+    }
+
+    .channels__channel {
+        flex: 0 0 auto;
+        border-left: 0;
+        border-bottom: 2px solid transparent;
+
+        &.channels__channel--on {
+            border-bottom-color: var(--teal);
+        }
     }
 }

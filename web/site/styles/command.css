@@ -20,8 +20,6 @@
 .command-meta__label {
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
     color: var(--dim);
 }
 
@@ -29,8 +27,6 @@
     padding: 2px 7px 3px;
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
 
     &.badge--category {
         background: var(--teal);
@@ -119,8 +115,6 @@
 .params-table__head {
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
     color: var(--ink);
     border-bottom: 2px solid var(--ink);
 }
@@ -133,8 +127,6 @@
 .last-updated {
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
     color: var(--red);
     margin-bottom: 22px;
 }

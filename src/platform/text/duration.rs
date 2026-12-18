@@ -77,7 +77,7 @@ pub fn compact(duration: Duration) -> String {
 
 pub fn parse(input: &str) -> Option<Duration> {
     if input.chars().all(|c| c.is_ascii_digit()) {
-        return input.parse::<i64>().ok().map(Duration::seconds);
+        return input.parse::<i64>().ok().and_then(Duration::try_seconds);
     }
 
     let mut chars = input.chars();
@@ -90,13 +90,13 @@ pub fn parse(input: &str) -> Option<Duration> {
     let amount = chars.as_str().parse::<i64>().ok()?;
 
     match unit {
-        's' => Some(Duration::seconds(amount)),
-        'm' => Some(Duration::minutes(amount)),
-        'h' => Some(Duration::hours(amount)),
-        'd' => Some(Duration::days(amount)),
-        'w' => Some(Duration::weeks(amount)),
-        'M' => Some(Duration::days(amount * 30)),
-        'y' => Some(Duration::days(amount * 365)),
+        's' => Duration::try_seconds(amount),
+        'm' => Duration::try_minutes(amount),
+        'h' => Duration::try_hours(amount),
+        'd' => Duration::try_days(amount),
+        'w' => Duration::try_weeks(amount),
+        'M' => amount.checked_mul(30).and_then(Duration::try_days),
+        'y' => amount.checked_mul(365).and_then(Duration::try_days),
         _ => None,
     }
 }

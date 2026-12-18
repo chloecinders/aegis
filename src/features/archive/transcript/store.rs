@@ -125,6 +125,14 @@ pub struct Edit {
     pub at: DateTime<Utc>,
 }
 
+pub struct Parent {
+    pub author: Snowflake,
+    pub author_name: String,
+    pub author_display_name: Option<String>,
+    pub author_avatar_url: Option<String>,
+    pub content: Option<Vec<u8>>,
+}
+
 pub struct Stored {
     pub message: Snowflake,
     pub channel: Snowflake,
@@ -133,7 +141,7 @@ pub struct Stored {
     pub author_display_name: Option<String>,
     pub author_avatar_url: Option<String>,
     pub referenced: Option<Snowflake>,
-    pub referenced_collected: bool,
+    pub parent: Option<Parent>,
     pub content: Option<Vec<u8>>,
     pub attachments: Option<serde_json::Value>,
     pub created_at: DateTime<Utc>,
@@ -181,7 +189,9 @@ pub async fn page(
             m.content, m.attachment_urls, m.created_at, m.system,
             d.log_message_id, d.log_images,
             (d.message_id IS NOT NULL) AS \"removed!\",
-            (r.message_id IS NOT NULL) AS \"referenced_collected!\"
+            r.author_id AS \"parent_author?\", r.author_name AS \"parent_name?\",
+            r.author_display_name AS \"parent_display_name?\",
+            r.author_avatar_url AS \"parent_avatar_url?\", r.content AS \"parent_content?\"
         FROM transcript_messages t
         JOIN messages m ON m.message_id = t.message_id AND m.created_at = t.created_at
         LEFT JOIN message_deletions d ON d.message_id = m.message_id
@@ -224,7 +234,16 @@ pub async fn page(
             author_display_name: row.author_display_name,
             author_avatar_url: row.author_avatar_url,
             referenced: row.referenced_message_id.map(|id| id as Snowflake),
-            referenced_collected: row.referenced_collected,
+            parent: row
+                .parent_author
+                .zip(row.parent_name)
+                .map(|(author, author_name)| Parent {
+                    author: author as Snowflake,
+                    author_name,
+                    author_display_name: row.parent_display_name,
+                    author_avatar_url: row.parent_avatar_url,
+                    content: row.parent_content,
+                }),
             content: row.content,
             attachments: row.attachment_urls,
             created_at: row.created_at,

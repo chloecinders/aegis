@@ -29,7 +29,13 @@ function refusal(status: number): Note {
     return { title: "Transcript Not Found" };
 }
 
-function Head(props: { meta: Header | null; viewer: Viewer | null; fetched: boolean }) {
+function Head(props: {
+    meta: Header | null;
+    viewer: Viewer | null;
+    fetched: boolean;
+    query: string;
+    search: (query: string) => void;
+}) {
     const meta = () => props.meta;
 
     const height = new ResizeObserver(([entry]) =>
@@ -64,6 +70,14 @@ function Head(props: { meta: Header | null; viewer: Viewer | null; fetched: bool
                             )}
                         </Show>
                     </div>
+
+                    <input
+                        class="search"
+                        type="search"
+                        value={props.query}
+                        placeholder="Search"
+                        onInput={(event) => props.search(event.currentTarget.value)}
+                    />
                 </div>
             </div>
         </header>
@@ -102,6 +116,8 @@ function Transcript() {
     const [ended, setEnded] = createSignal(false);
     const [loading, setLoading] = createSignal(false);
     const [picked, setPicked] = createSignal<string | null>(null);
+    const [query, setQuery] = createSignal("");
+    const [linked, setLinked] = createSignal<string | null>(null);
 
     let before: string | null = null;
     let fetching: Promise<void> | null = null;
@@ -124,9 +140,18 @@ function Transcript() {
 
     const selected = () => picked() ?? feed().at(-1)?.channel ?? null;
 
-    const shown = createMemo(() =>
-        columns() ? feed().filter((message) => message.channel === selected()) : feed(),
-    );
+    const shown = createMemo(() => {
+        const needle = query().trim().toLowerCase();
+        if (!needle) return columns() ? feed().filter((message) => message.channel === selected()) : feed();
+
+        return feed().filter((message) => {
+            const edits = (message.edits || []).map((edit) => edit.content);
+
+            return [message.content, message.name, message.display ?? "", ...edits].some((text) =>
+                text.toLowerCase().includes(needle),
+            );
+        });
+    });
 
     const grouping = createMemo(() => {
         const placed = new Map<string, boolean>();
@@ -137,6 +162,7 @@ function Transcript() {
             const grouped =
                 anchor !== null &&
                 !message.system &&
+                !message.reply_to &&
                 anchor.author === message.author &&
                 anchor.channel === message.channel &&
                 new Date(message.at).getTime() - new Date(anchor.at).getTime() < 300000;
@@ -189,17 +215,36 @@ function Transcript() {
     }
 
     async function reveal(id: string) {
-        while (!feed().some((message) => message.id === id) && !ended()) await more();
+        while (!ended()) await more();
 
         const target = feed().find((message) => message.id === id);
 
         if (target) setPicked(target.channel);
 
-        location.hash = `m${id}`;
+        setQuery("");
+        setLinked(id);
+
+        if (location.hash !== `#m${id}`) history.pushState(null, "", `#m${id}`);
+
+        document.documentElement.style.setProperty(
+            "--head",
+            `${document.querySelector(".head")?.getBoundingClientRect().height ?? 0}px`,
+        );
+
+        document.getElementById(`m${id}`)?.scrollIntoView();
+    }
+
+    async function search(text: string) {
+        setQuery(text);
+
+        while (text.trim() && !ended()) await more();
+
+        bottom();
     }
 
     async function pick(channel: string) {
         setPicked(channel);
+        setQuery("");
 
         if (document.body.scrollHeight <= innerHeight) await more();
 
@@ -227,6 +272,10 @@ function Transcript() {
 
         await more();
 
+        const id = /^#m(\d+)$/.exec(location.hash)?.[1];
+
+        if (id) return reveal(id);
+
         bottom();
         requestAnimationFrame(bottom);
     });
@@ -238,6 +287,11 @@ function Transcript() {
     addEventListener("scroll", scrolled, { passive: true });
     onCleanup(() => removeEventListener("scroll", scrolled));
 
+    const hashed = () => setLinked(/^#m(\d+)$/.exec(location.hash)?.[1] ?? null);
+
+    addEventListener("hashchange", hashed);
+    onCleanup(() => removeEventListener("hashchange", hashed));
+
     createEffect(() => {
         const title = head()?.title;
 
@@ -248,7 +302,7 @@ function Transcript() {
         <div class="transcript">
             <div class="slab" />
 
-            <Head meta={head()} viewer={account()} fetched={fetched()} />
+            <Head meta={head()} viewer={account()} fetched={fetched()} query={query()} search={search} />
 
             <main class="page">
                 <Show when={loading()}>
@@ -264,7 +318,7 @@ function Transcript() {
                                 {(channel) => (
                                     <button
                                         class={
-                                            channel.id === selected()
+                                            channel.id === selected() && !query().trim()
                                                 ? "channels__channel channels__channel--on"
                                                 : "channels__channel"
                                         }
@@ -285,6 +339,8 @@ function Transcript() {
                                     grouped={grouping().get(message.id)}
                                     jumpable={head()?.jumpable}
                                     reveal={reveal}
+                                    linked={message.id === linked()}
+                                    open={query().trim() ? reveal : undefined}
                                 />
                             )}
                         </For>

@@ -47,6 +47,8 @@ export function Message(props: {
     grouped?: boolean;
     jumpable?: boolean;
     reveal: (id: string) => Promise<void>;
+    open?: (id: string) => Promise<void>;
+    linked?: boolean;
 }) {
     const message = () => props.message;
     const gone = () => message().removed;
@@ -55,21 +57,31 @@ export function Message(props: {
     const edits = () => message().edits || [];
     const path = () => `/channels/${GUILD}/${message().channel}/${message().id}`;
     const jump = () => `https://discord.com${path()}`;
-    const [copied, setCopied] = createSignal(false);
+    const link = () => `${location.origin}${location.pathname}#m${message().id}`;
+    const [copied, setCopied] = createSignal<string | null>(null);
+    const [chosen, setChosen] = createSignal(false);
 
-    const copy = async (event: MouseEvent) => {
+    const copy = async (event: MouseEvent, text: string) => {
         if (!navigator.clipboard) return;
 
         event.preventDefault();
 
         try {
-            await navigator.clipboard.writeText(jump());
+            await navigator.clipboard.writeText(text);
         } catch (failure) {
             return;
         }
 
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1400);
+        setCopied(text);
+        setTimeout(() => setCopied(null), 1400);
+    };
+
+    const choose = (event: MouseEvent) => {
+        if ((event.target as Element).closest("a")) return;
+
+        if (props.open) return props.open(message().id);
+
+        if (matchMedia("(hover: none)").matches) setChosen(!chosen());
     };
 
     const reveal = async (event: MouseEvent) => {
@@ -83,7 +95,18 @@ export function Message(props: {
     };
 
     return (
-        <div class={gone() ? "message message--gone" : "message"} id={`m${message().id}`}>
+        <div
+            classList={{
+                message: true,
+                "message--gone": gone(),
+                "message--found": !!props.open,
+                "message--chosen": chosen(),
+                "message--linked": props.linked,
+                "message--replying": !!message().reply_to,
+            }}
+            id={`m${message().id}`}
+            onClick={choose}
+        >
             <Show when={!props.grouped} fallback={<span class="message__stamp">{clock(message().at)}</span>}>
                 <Show when={message().avatar} fallback={<div class="message__avatar" />}>
                     <img class="message__avatar" loading="lazy" src={message().avatar ?? undefined} alt="" />
@@ -91,6 +114,30 @@ export function Message(props: {
             </Show>
 
             <div class="message__body">
+                <Show when={message().reply_to}>
+                    <Show when={message().reply} fallback={<span class="message__reply">Replied</span>}>
+                        {(reply) => (
+                            <a
+                                class="message__reply message__reply--open"
+                                href={`#m${message().reply_to}`}
+                                onClick={reveal}
+                            >
+                                <Show when={reply().avatar} fallback={<span class="message__reply-avatar" />}>
+                                    <img
+                                        class="message__reply-avatar"
+                                        loading="lazy"
+                                        src={reply().avatar ?? undefined}
+                                        alt=""
+                                    />
+                                </Show>
+
+                                <span class="message__reply-author">@{reply().display || reply().name}</span>
+                                <span class="message__reply-text">{reply().content}</span>
+                            </a>
+                        )}
+                    </Show>
+                </Show>
+
                 <Show when={!props.grouped}>
                     <div>
                         <span class="message__author">{message().display || message().name}</span>
@@ -100,21 +147,6 @@ export function Message(props: {
                             <span class="message__tag">System</span>
                         </Show>
                     </div>
-                </Show>
-
-                <Show when={message().reply_to}>
-                    <Show
-                        when={message().reply_collected}
-                        fallback={<span class="message__reply">Replied</span>}
-                    >
-                        <a
-                            class="message__reply message__reply--open"
-                            href={`#m${message().reply_to}`}
-                            onClick={reveal}
-                        >
-                            Replied
-                        </a>
-                    </Show>
                 </Show>
 
                 <div class="message__text">{message().content}</div>
@@ -133,23 +165,32 @@ export function Message(props: {
                         <For each={files()}>{(url) => <Attachment url={url} />}</For>
                     </div>
                 </Show>
-            </div>
 
-            <Show when={!gone() && props.jumpable}>
                 <div class="message__acts">
-                    <a class="message__act" href={`discord://-${path()}`}>
-                        Open Discord
+                    <a class="message__act" href={link()} onClick={(event) => copy(event, link())}>
+                        {copied() === link() ? "Copied" : "Copy Transcript Link"}
                     </a>
 
-                    <a class="message__act" href={jump()} target="_blank" rel="noreferrer">
-                        Open Web
-                    </a>
+                    <Show when={!gone() && props.jumpable}>
+                        <a class="message__act" href={`discord://-${path()}`}>
+                            Open Discord
+                        </a>
 
-                    <a class="message__act" href={jump()} rel="noreferrer" onClick={copy}>
-                        {copied() ? "Copied" : "Copy Link"}
-                    </a>
+                        <a class="message__act" href={jump()} target="_blank" rel="noreferrer">
+                            Open Web
+                        </a>
+
+                        <a
+                            class="message__act"
+                            href={jump()}
+                            rel="noreferrer"
+                            onClick={(event) => copy(event, jump())}
+                        >
+                            {copied() === jump() ? "Copied" : "Copy Link"}
+                        </a>
+                    </Show>
                 </div>
-            </Show>
+            </div>
         </div>
     );
 }

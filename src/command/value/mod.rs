@@ -107,11 +107,23 @@ pub async fn reply<T: FromReply>(
     stream: &mut Stream,
     field: &'static str,
 ) -> Result<Arg<T>> {
+    if cx.msg.referenced_message.is_some()
+        && let Some(token) = stream.peek().cloned()
+        && discord::snowflake(&token.raw).is_some()
+        && let Ok(value) = T::from_token(cx, field, &token).await
+    {
+        let _ = stream.advance();
+
+        return Ok(Arg::from_value(value));
+    }
+
     if let Some((value, source)) = T::from_reply(cx, field, stream.cursor_span()).await? {
         return Ok(Arg::from_reply(value, source));
     }
 
-    positional::<T>(cx, stream, field).await.map(Arg::stated)
+    positional::<T>(cx, stream, field)
+        .await
+        .map(Arg::from_value)
 }
 
 #[allow(dead_code)]
@@ -124,7 +136,7 @@ pub async fn reply_optional<T: FromReply>(
         return Ok(Some(Arg::from_reply(value, source)));
     }
 
-    Ok(optional::<T>(cx, stream, field).await?.map(Arg::stated))
+    Ok(optional::<T>(cx, stream, field).await?.map(Arg::from_value))
 }
 
 pub async fn flag<T: FromArgs>(cx: &Cx, flags: &Flags, name: &'static str) -> Result<Option<T>> {

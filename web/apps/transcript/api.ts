@@ -18,6 +18,13 @@ export interface Revision {
     at: string;
 }
 
+export interface Reply {
+    name: string;
+    display: string | null;
+    avatar: string | null;
+    content: string;
+}
+
 export interface Rendered {
     id: string;
     channel: string;
@@ -27,6 +34,7 @@ export interface Rendered {
     avatar: string | null;
     reply_to?: string | null;
     reply_collected?: boolean;
+    reply?: Reply;
     content: string;
     files?: string[];
     at: string;

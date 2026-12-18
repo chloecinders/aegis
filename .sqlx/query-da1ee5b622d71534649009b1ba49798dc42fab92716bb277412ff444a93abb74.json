@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT m.message_id, m.channel_id, m.author_id, m.author_name,\n            m.author_display_name, m.author_avatar_url, m.referenced_message_id,\n            m.content, m.attachment_urls, m.created_at, m.system,\n            d.log_message_id, d.log_images,\n            (d.message_id IS NOT NULL) AS \"removed!\",\n            (r.message_id IS NOT NULL) AS \"referenced_collected!\"\n        FROM transcript_messages t\n        JOIN messages m ON m.message_id = t.message_id AND m.created_at = t.created_at\n        LEFT JOIN message_deletions d ON d.message_id = m.message_id\n        LEFT JOIN transcript_messages p ON p.transcript_id = t.transcript_id\n            AND p.message_id = m.referenced_message_id\n        LEFT JOIN messages r ON r.message_id = p.message_id AND r.created_at = p.created_at\n            AND r.channel_id = ANY ($4)\n        WHERE t.transcript_id = $1 AND m.channel_id = ANY ($4)\n            AND ($2::bigint IS NULL OR m.message_id < $2)\n        ORDER BY m.message_id DESC LIMIT $3",
+  "query": "SELECT m.message_id, m.channel_id, m.author_id, m.author_name,\n            m.author_display_name, m.author_avatar_url, m.referenced_message_id,\n            m.content, m.attachment_urls, m.created_at, m.system,\n            d.log_message_id, d.log_images,\n            (d.message_id IS NOT NULL) AS \"removed!\",\n            r.author_id AS \"parent_author?\", r.author_name AS \"parent_name?\",\n            r.author_display_name AS \"parent_display_name?\",\n            r.author_avatar_url AS \"parent_avatar_url?\", r.content AS \"parent_content?\"\n        FROM transcript_messages t\n        JOIN messages m ON m.message_id = t.message_id AND m.created_at = t.created_at\n        LEFT JOIN message_deletions d ON d.message_id = m.message_id\n        LEFT JOIN transcript_messages p ON p.transcript_id = t.transcript_id\n            AND p.message_id = m.referenced_message_id\n        LEFT JOIN messages r ON r.message_id = p.message_id AND r.created_at = p.created_at\n            AND r.channel_id = ANY ($4)\n        WHERE t.transcript_id = $1 AND m.channel_id = ANY ($4)\n            AND ($2::bigint IS NULL OR m.message_id < $2)\n        ORDER BY m.message_id DESC LIMIT $3",
   "describe": {
     "columns": [
       {
@@ -75,8 +75,28 @@
       },
       {
         "ordinal": 14,
-        "name": "referenced_collected!",
-        "type_info": "Bool"
+        "name": "parent_author?",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 15,
+        "name": "parent_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "parent_display_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "parent_avatar_url?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "parent_content?",
+        "type_info": "Bytea"
       }
     ],
     "parameters": {
@@ -102,8 +122,12 @@
       true,
       true,
       null,
-      null
+      false,
+      false,
+      true,
+      true,
+      true
     ]
   },
-  "hash": "0dd93504b3336586dc4428c70664a4e0f82aad9740c16619d17ee98f712fa42c"
+  "hash": "da1ee5b622d71534649009b1ba49798dc42fab92716bb277412ff444a93abb74"
 }

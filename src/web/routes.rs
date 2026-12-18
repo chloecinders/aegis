@@ -115,6 +115,8 @@ pub struct Rendered {
     pub reply_to: Option<Snowflake>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub reply_collected: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reply: Option<Reply>,
     pub content: String,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub files: Vec<String>,
@@ -125,6 +127,14 @@ pub struct Rendered {
     pub system: bool,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub edits: Vec<Revision>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Reply {
+    pub name: String,
+    pub display: Option<String>,
+    pub avatar: Option<String>,
+    pub content: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -219,6 +229,13 @@ pub async fn messages(
         .iter()
         .filter(|stored| stored.author_avatar_url.is_none())
         .map(|stored| stored.author)
+        .chain(
+            page.messages
+                .iter()
+                .filter_map(|stored| stored.parent.as_ref())
+                .filter(|parent| parent.author_avatar_url.is_none())
+                .map(|parent| parent.author),
+        )
         .collect();
 
     unsaved.sort_unstable();
@@ -256,7 +273,15 @@ pub async fn messages(
                 .author_avatar_url
                 .or_else(|| current.get(&stored.author).cloned()),
             reply_to: stored.referenced,
-            reply_collected: stored.referenced_collected,
+            reply_collected: stored.parent.is_some(),
+            reply: stored.parent.map(|parent| Reply {
+                avatar: parent
+                    .author_avatar_url
+                    .or_else(|| current.get(&parent.author).cloned()),
+                content: open(key.as_ref(), parent.content.as_deref()),
+                name: parent.author_name,
+                display: parent.author_display_name,
+            }),
             content: open(key.as_ref(), stored.content.as_deref()),
             files: stored
                 .attachments

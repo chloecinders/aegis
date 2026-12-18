@@ -123,7 +123,7 @@ pub enum Inferred {
 }
 
 impl<T> Arg<T> {
-    pub fn stated(value: T) -> Self {
+    pub fn from_value(value: T) -> Self {
         Self {
             value,
             inferred: None,

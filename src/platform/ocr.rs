@@ -1,7 +1,8 @@
 use std::sync::LazyLock;
 use std::time::Duration;
 
-use image::{AnimationDecoder, codecs::gif::GifDecoder};
+use image::codecs::{gif::GifDecoder, png::PngDecoder, webp::WebPDecoder};
+use image::{AnimationDecoder, Frames, ImageFormat};
 use sha2::{Digest, Sha256};
 
 use crate::platform::cache::Cache;
@@ -172,10 +173,30 @@ mod backend {
     }
 }
 
-fn frames(bytes: &[u8]) -> Option<Vec<Vec<u8>>> {
-    let decoder = || GifDecoder::new(std::io::Cursor::new(bytes)).ok();
+fn animation(bytes: &[u8], format: ImageFormat) -> Option<Frames<'_>> {
+    let cursor = std::io::Cursor::new(bytes);
 
-    let total = decoder()?.into_frames().take_while(Result::is_ok).count();
+    match format {
+        ImageFormat::Gif => Some(GifDecoder::new(cursor).ok()?.into_frames()),
+        ImageFormat::WebP => {
+            let decoder = WebPDecoder::new(cursor).ok()?;
+
+            decoder.has_animation().then(|| decoder.into_frames())
+        }
+        ImageFormat::Png => {
+            let decoder = PngDecoder::new(cursor).ok()?;
+
+            match decoder.is_apng().ok()? {
+                true => Some(decoder.apng().ok()?.into_frames()),
+                false => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+fn frames(bytes: &[u8], format: ImageFormat) -> Option<Vec<Vec<u8>>> {
+    let total = animation(bytes, format)?.take_while(Result::is_ok).count();
 
     if total <= 1 {
         return None;
@@ -184,7 +205,7 @@ fn frames(bytes: &[u8]) -> Option<Vec<Vec<u8>>> {
     let mut encoded = Vec::new();
     let mut previous: Option<image::RgbaImage> = None;
 
-    for frame in decoder()?.into_frames().step_by(total.div_ceil(6)) {
+    for frame in animation(bytes, format)?.step_by(total.div_ceil(6)) {
         let Ok(frame) = frame else {
             break;
         };
@@ -197,7 +218,7 @@ fn frames(bytes: &[u8]) -> Option<Vec<Vec<u8>>> {
 
         let mut png = std::io::Cursor::new(Vec::new());
 
-        if buffer.write_to(&mut png, image::ImageFormat::Png).is_ok() {
+        if buffer.write_to(&mut png, ImageFormat::Png).is_ok() {
             encoded.push(png.into_inner());
         }
 
@@ -228,10 +249,10 @@ pub async fn read(bytes: &[u8]) -> Option<Reading> {
         let _lane = LANES.acquire().await.ok()?;
 
         let frames = match image::guess_format(bytes) {
-            Ok(image::ImageFormat::Gif) => {
+            Ok(format @ (ImageFormat::Gif | ImageFormat::WebP | ImageFormat::Png)) => {
                 let owned = bytes.to_vec();
 
-                tokio::task::spawn_blocking(move || frames(&owned))
+                tokio::task::spawn_blocking(move || frames(&owned, format))
                     .await
                     .ok()
                     .flatten()

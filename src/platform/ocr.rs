@@ -1,6 +1,7 @@
 use std::sync::LazyLock;
 use std::time::Duration;
 
+use image::{AnimationDecoder, codecs::gif::GifDecoder};
 use sha2::{Digest, Sha256};
 
 use crate::platform::cache::Cache;
@@ -171,6 +172,41 @@ mod backend {
     }
 }
 
+fn frames(bytes: &[u8]) -> Option<Vec<Vec<u8>>> {
+    let decoder = || GifDecoder::new(std::io::Cursor::new(bytes)).ok();
+
+    let total = decoder()?.into_frames().take_while(Result::is_ok).count();
+
+    if total <= 1 {
+        return None;
+    }
+
+    let mut encoded = Vec::new();
+    let mut previous: Option<image::RgbaImage> = None;
+
+    for frame in decoder()?.into_frames().step_by(total.div_ceil(6)) {
+        let Ok(frame) = frame else {
+            break;
+        };
+
+        let buffer = frame.into_buffer();
+
+        if previous.as_ref() == Some(&buffer) {
+            continue;
+        }
+
+        let mut png = std::io::Cursor::new(Vec::new());
+
+        if buffer.write_to(&mut png, image::ImageFormat::Png).is_ok() {
+            encoded.push(png.into_inner());
+        }
+
+        previous = Some(buffer);
+    }
+
+    Some(encoded)
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Reading {
     pub text: String,
@@ -191,7 +227,47 @@ pub async fn read(bytes: &[u8]) -> Option<Reading> {
     let reading = {
         let _lane = LANES.acquire().await.ok()?;
 
-        backend::read(bytes).await
+        let frames = match image::guess_format(bytes) {
+            Ok(image::ImageFormat::Gif) => {
+                let owned = bytes.to_vec();
+
+                tokio::task::spawn_blocking(move || frames(&owned))
+                    .await
+                    .ok()
+                    .flatten()
+                    .filter(|frames| !frames.is_empty())
+            }
+            _ => None,
+        };
+
+        match frames {
+            None => backend::read(bytes).await,
+            Some(frames) => {
+                let mut lines: Vec<String> = Vec::new();
+                let mut runs = 0;
+                let mut recognised = false;
+
+                for frame in &frames {
+                    let Some(reading) = backend::read(frame).await else {
+                        continue;
+                    };
+
+                    recognised = true;
+                    runs += reading.runs;
+
+                    for line in reading.text.lines() {
+                        if !lines.iter().any(|known| known == line) {
+                            lines.push(line.to_owned());
+                        }
+                    }
+                }
+
+                recognised.then(|| Reading {
+                    text: lines.join("\n"),
+                    runs,
+                })
+            }
+        }
     };
 
     if let Some(read) = reading.as_ref() {
